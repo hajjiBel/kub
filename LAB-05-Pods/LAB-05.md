@@ -88,6 +88,8 @@ Dans un namespace dédié `lab05` :
 
 ### Étape 1 — Préparer l'espace de travail
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl create namespace lab05
 kubectl config set-context --current --namespace=lab05
@@ -98,7 +100,7 @@ mkdir -p ~/lab05 && cd ~/lab05
 
 Un Pod regroupe un ou plusieurs conteneurs qui partagent **une adresse IP** et, éventuellement, des **volumes**. Créez le fichier avec `nano www.yaml` :
 
-**Fichier `www.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`www.yaml`](manifestes/www.yaml)
 
 ```yaml
 apiVersion: v1
@@ -115,13 +117,15 @@ spec:
         - containerPort: 80       # informatif : documente le port écouté
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f www.yaml
 kubectl get pods -o wide
 kubectl describe pod www | grep -E 'Image:|Node:|IP:'
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME   READY   STATUS    RESTARTS   AGE   IP              NODE
@@ -133,17 +137,21 @@ www    1/1     Running   0          9s    10.244.194.66   minikube-m02
 
 Entrez dans le conteneur, puis lisez ses journaux :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl exec -it www -c nginx -- sh
 ```
 
-*Terminal : conteneur nginx*
+$\color{#0969da}{\textsf{Commandes · conteneur nginx}}$
 
 ```bash
 nginx -v                      # version du binaire
 hostname                      # = nom du Pod
 exit
 ```
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl port-forward pod/www 8080:80 &       # tunnel temporaire vers le Pod
@@ -152,7 +160,7 @@ kill %1
 kubectl logs www --tail=3
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 nginx version: nginx/1.28.x
@@ -166,7 +174,7 @@ nginx version: nginx/1.28.x
 
 Chaque Pod reçoit sa propre IP, joignable depuis **tous** les autres Pods, quel que soit leur nœud, sans NAT. Créez un Pod de test qui ne fait qu'attendre :
 
-**Fichier `debug.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`debug.yaml`](manifestes/debug.yaml)
 
 ```yaml
 apiVersion: v1
@@ -180,6 +188,8 @@ spec:
       command: ["sleep", "7200"]     # garde le conteneur actif 2 h
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f debug.yaml
 kubectl get pods -o wide
@@ -188,7 +198,7 @@ kubectl exec debug -- ping -c 3 $WWW
 kubectl exec debug -- wget -qO- http://$WWW | grep title
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 3 packets transmitted, 3 packets received, 0% packet loss
@@ -201,7 +211,7 @@ Résultat attendu :
 
 Un conteneur `producteur` écrit une page toutes les 5 secondes dans un volume partagé ; nginx la sert.
 
-**Fichier `pod-multi.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`pod-multi.yaml`](manifestes/pod-multi.yaml)
 
 ```yaml
 apiVersion: v1
@@ -226,13 +236,15 @@ spec:
           mountPath: /data
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f pod-multi.yaml
 kubectl get pod multi                                  # READY 2/2
 kubectl exec multi -c producteur -- wget -qO- http://localhost
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME    READY   STATUS    RESTARTS   AGE
@@ -246,12 +258,14 @@ Le conteneur `producteur` joint nginx par `localhost` : les conteneurs d'un Pod 
 
 Le fichier `pannes.yaml` du dépôt crée trois Pods défectueux. Lancez-le **sans le lire**.
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f /vagrant/manifests/lab05/pannes.yaml
 kubectl get pods -l scenario=panne
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME          READY   STATUS             RESTARTS      AGE
@@ -283,6 +297,8 @@ Pour chaque Pod, trouvez la cause avec la bonne commande :
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete namespace lab05

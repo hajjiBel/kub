@@ -1,0 +1,4 @@
+up                                                         # cibles supervisées : 1 = OK
+sum by (namespace) (rate(container_cpu_usage_seconds_total[2m]))
+kube_deployment_status_replicas_available{namespace="lab19"}
+sum by (node) (node_memory_MemAvailable_bytes) / 1024^3   # mémoire libre (Gio)

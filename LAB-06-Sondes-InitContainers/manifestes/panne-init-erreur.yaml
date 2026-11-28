@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-erreur
+  labels:
+    scenario: panne-init
+spec:
+  initContainers:
+    - name: charger-config
+      image: busybox:1.36
+      command:
+        - sh
+        - -c
+        - |
+          echo "Lecture de /config/app.conf"
+          test -f /config/app.conf || { echo "ERREUR : fichier de configuration introuvable" >&2; exit 1; }
+  containers:
+    - name: web
+      image: nginx:1.28-alpine

@@ -65,6 +65,8 @@ Dans un namespace dédié `lab13` :
 
 ### Étape 1 — Préparer l'espace de travail
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl create namespace lab13
 kubectl config set-context --current --namespace=lab13
@@ -75,7 +77,7 @@ mkdir -p ~/lab13 && cd ~/lab13
 
 Créez un PV de type `hostPath` attaché au disque de `minikube-m03` (adapté au labo ; en production : NFS, Ceph, disque cloud…).
 
-**Fichier `pv-statique.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`pv-statique.yaml`](manifestes/pv-statique.yaml)
 
 ```yaml
 apiVersion: v1
@@ -111,12 +113,14 @@ spec:
       storage: 500Mi
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f pv-statique.yaml
 kubectl get pv,pvc
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME                          CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM STORAGECLASS
@@ -127,7 +131,7 @@ persistentvolumeclaim/donnees   Bound    pv-donnees   1Gi        RWO            
 
 Le PVC demandait 500 Mi : il obtient le PV entier (1 Gi). Écrivez une donnée avec un premier Pod, supprimez-le, puis relisez-la avec un second :
 
-**Fichier `pod-volume.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`pod-volume.yaml`](manifestes/pod-volume.yaml)
 
 ```yaml
 apiVersion: v1
@@ -149,6 +153,8 @@ spec:
         claimName: donnees           # le Pod ne connaît que le PVC
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f pod-volume.yaml
 sleep 10; kubectl logs ecrivain
@@ -157,7 +163,7 @@ sed 's/ecrivain/lecteur/; s/date > \/d\/preuve.txt; //' pod-volume.yaml | kubect
 sleep 10; kubectl logs lecteur; kubectl get pod lecteur -o wide
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 Thu Nov 27 09:41:12 UTC 2026
@@ -170,13 +176,15 @@ La donnée a survécu au Pod, et le scheduler a placé `lecteur` sur `minikube-m
 
 ### Étape 3 — Politique de récupération
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl delete pod lecteur
 kubectl delete pvc donnees
 kubectl get pv pv-donnees
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME         CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS     CLAIM           STORAGECLASS
@@ -196,6 +204,8 @@ Avec `Retain`, le PV passe `Released` : les données restent sur le disque, mais
 
 Minikube fournit une classe `standard`, mais son provisionneur crée les volumes sans tenir compte du nœud du Pod, ce qui pose problème avec plusieurs nœuds. Activez l'addon `local-path`, qui crée chaque volume **sur le nœud du Pod**, et faites-en la classe par défaut :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 minikube addons enable storage-provisioner-rancher
 kubectl -n local-path-storage rollout status deployment/local-path-provisioner
@@ -204,7 +214,7 @@ kubectl annotate storageclass local-path storageclass.kubernetes.io/is-default-c
 kubectl get storageclass
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME                   PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      AGE
@@ -216,11 +226,13 @@ Un PVC sans `storageClassName` utilise désormais `local-path`. Le PV est créé
 
 ### Étape 5 — MySQL et phpMyAdmin persistants
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl create secret generic mysql-secrets --from-literal=root-password='Lab13-Root!'
 ```
 
-**Fichier `mysql.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`mysql.yaml`](manifestes/mysql.yaml)
 
 ```yaml
 apiVersion: v1
@@ -275,7 +287,7 @@ spec:
       targetPort: 3306
 ```
 
-**Fichier `phpmyadmin.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`phpmyadmin.yaml`](manifestes/phpmyadmin.yaml)
 
 ```yaml
 apiVersion: apps/v1
@@ -314,6 +326,8 @@ spec:
       nodePort: 31080
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f mysql.yaml -f phpmyadmin.yaml
 kubectl get pvc,pv
@@ -322,13 +336,15 @@ kubectl rollout status deployment/mysql --timeout=180s
 
 Publiez phpMyAdmin vers Windows (`kubectl port-forward --address 0.0.0.0 svc/phpmyadmin-service 8080:80 &`), ouvrez `http://192.168.56.10:8080`, connectez-vous en `root` avec le mot de passe du Secret, créez une base `inventaire` et une table. Puis détruisez le Pod MySQL :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl delete pod -l app=mysql
 kubectl rollout status deployment/mysql
 kubectl exec deploy/mysql -- sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "SHOW DATABASES;"' | grep inventaire
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 inventaire
@@ -347,6 +363,8 @@ inventaire
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete namespace lab13

@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atelier-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: atelier-web
+  template:
+    metadata:
+      labels:
+        app: atelier-web
+    spec:
+      volumes:
+        - name: contenu
+          emptyDir: {}                  # dossier partagé, vide à la création du Pod
+      initContainers:                   # (1) s'exécute avant nginx, puis s'arrête
+        - name: preparer-site
+          image: busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              echo "<h1>Boutique</h1><p>Servi par : $(hostname)</p>" > /contenu/index.html
+              touch /contenu/ready.html
+          volumeMounts:
+            - name: contenu
+              mountPath: /contenu
+      containers:
+        - name: nginx                   # (2) l'application
+          image: nginx:1.28-alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: contenu
+              mountPath: /usr/share/nginx/html
+          command: ["sh", "-c"]
+          args:                         # simule 20 s d'initialisation
+            - |
+              rm -f /usr/share/nginx/html/startup.html
+              (sleep 20; touch /usr/share/nginx/html/startup.html) &
+              exec nginx -g 'daemon off;'
+          startupProbe:                 # démarrage terminé ?
+            httpGet: { path: /startup.html, port: 80 }
+            periodSeconds: 5
+            failureThreshold: 10        # budget : 10 x 5 s = 50 s
+          livenessProbe:                # toujours vivante ?
+            exec:
+              command: ["sh", "-c", "test -f /usr/share/nginx/html/startup.html"]
+            periodSeconds: 5
+            failureThreshold: 3
+          readinessProbe:               # prête à recevoir du trafic ?
+            httpGet: { path: /ready.html, port: 80 }
+            periodSeconds: 3
+            failureThreshold: 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: atelier-service
+spec:
+  selector:
+    app: atelier-web
+  ports:
+    - port: 80
+      targetPort: 80

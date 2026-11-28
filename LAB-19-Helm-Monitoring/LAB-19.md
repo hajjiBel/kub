@@ -62,12 +62,14 @@ Dans la VM `k8s-lab` :
 
 ### Étape 1 — Installer Helm
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 helm version --short          # installé par le provisionnement de la VM
 # sinon : curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 v4.x.x+g…
@@ -82,13 +84,15 @@ v4.x.x+g…
 
 ### Étape 2 — Créer et installer son chart
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 mkdir -p ~/lab19 && cd ~/lab19
 helm create webapp
 find webapp -type f | sort
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 webapp/.helmignore
@@ -106,6 +110,8 @@ webapp/values.yaml
 
 Observez comment un modèle lit ses valeurs :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 grep -n "replicaCount\|image.repository\|service.type" webapp/templates/*.yaml | head -5
 helm template demo ./webapp --set replicaCount=3 | grep -A2 "kind: Deployment"
@@ -113,7 +119,7 @@ helm template demo ./webapp --set replicaCount=3 | grep -A2 "kind: Deployment"
 
 Adaptez les valeurs par défaut à notre contexte, dans un fichier séparé :
 
-**Fichier `valeurs-dev.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`valeurs-dev.yaml`](manifestes/valeurs-dev.yaml)
 
 ```yaml
 replicaCount: 2
@@ -129,6 +135,8 @@ resources:
     memory: 32Mi
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 helm lint ./webapp
 helm install vitrine ./webapp -n lab19 --create-namespace -f valeurs-dev.yaml
@@ -136,7 +144,7 @@ helm list -n lab19
 kubectl get deploy,svc -n lab19
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME     NAMESPACE   REVISION   STATUS     CHART          APP VERSION
@@ -149,6 +157,8 @@ service/vitrine-webapp   NodePort   10.99.71.12    80:3xxxx/TCP
 
 Mettez à jour, puis revenez en arrière :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 helm upgrade vitrine ./webapp -n lab19 -f valeurs-dev.yaml --set replicaCount=4
 helm history vitrine -n lab19
@@ -156,7 +166,7 @@ helm rollback vitrine 1 -n lab19
 kubectl get deploy vitrine-webapp -n lab19
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 REVISION   STATUS       CHART          DESCRIPTION
@@ -173,6 +183,8 @@ vitrine-webapp   2/2     2            2
 
 `kube-prometheus-stack` installe Prometheus, Alertmanager, Grafana, node-exporter, kube-state-metrics et l'opérateur Prometheus. Ajoutez le dépôt et préparez des valeurs adaptées au labo :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
 helm repo update
@@ -180,7 +192,7 @@ helm show values prometheus-community/kube-prometheus-stack > valeurs-completes.
 wc -l valeurs-completes.yaml            # plusieurs milliers de lignes : on ne surcharge que l'utile
 ```
 
-**Fichier `monitoring-values.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`monitoring-values.yaml`](manifestes/monitoring-values.yaml)
 
 ```yaml
 grafana:
@@ -207,6 +219,8 @@ kubeScheduler: { enabled: false }
 kubeEtcd: { enabled: false }
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 helm install prometheus prometheus-community/kube-prometheus-stack \
   -n monitoring --create-namespace -f monitoring-values.yaml
@@ -214,7 +228,7 @@ kubectl -n monitoring get pods -w          # Ctrl+C quand tout est Running (2 à
 kubectl -n monitoring get svc | grep NodePort
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 alertmanager-prometheus-kube-prometheus-alertmanager-0   2/2   Running
@@ -234,6 +248,8 @@ prometheus-kube-prometheus-prometheus     NodePort   10.98.31.7     9090:31090/T
 
 Publiez Grafana vers Windows (`kubectl -n monitoring port-forward --address 0.0.0.0 svc/prometheus-grafana 3000:80 > /dev/null &`), ouvrez `http://192.168.56.10:3000`, utilisateur `admin`, mot de passe `Formation2026`. Le mot de passe se retrouve aussi dans le Secret créé par le chart :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl -n monitoring get secret prometheus-grafana -o jsonpath='{.data.admin-password}' | base64 -d; echo
 ```
@@ -248,13 +264,15 @@ Dans **Dashboards**, ouvrez :
 
 Générez de la charge pour voir les courbes réagir :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl -n lab19 run charge --image=busybox:1.36 -- sh -c "while true; do wget -qO- http://vitrine-webapp > /dev/null; done"
 ```
 
 Puis interrogez Prometheus directement, dans **Explore** (Grafana) ou par un second relais (`… port-forward --address 0.0.0.0 svc/prometheus-kube-prometheus-prometheus 9090:9090 &`, puis `http://192.168.56.10:9090`) :
 
-**Fichier `requetes-promql.txt`**
+$\color{#8250df}{\textsf{Fichier}}$ [`requetes-promql.txt`](manifestes/requetes-promql.txt)
 
 ```text
 up                                                         # cibles supervisées : 1 = OK
@@ -276,6 +294,8 @@ sum by (node) (node_memory_MemAvailable_bytes) / 1024^3   # mémoire libre (Gio)
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 helm uninstall vitrine vitrine-prod -n lab19

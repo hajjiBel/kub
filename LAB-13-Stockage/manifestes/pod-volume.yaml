@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ecrivain
+spec:
+  restartPolicy: Never
+  containers:
+    - name: c
+      image: busybox:1.36
+      command: ["sh", "-c", "date > /d/preuve.txt; cat /d/preuve.txt"]
+      volumeMounts:
+        - name: d
+          mountPath: /d
+  volumes:
+    - name: d
+      persistentVolumeClaim:
+        claimName: donnees           # le Pod ne connaît que le PVC

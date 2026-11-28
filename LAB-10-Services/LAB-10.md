@@ -63,6 +63,8 @@ Dans un namespace dédié `lab10` :
 
 ### Étape 1 — Déployer l'application
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl create namespace lab10
 kubectl config set-context --current --namespace=lab10
@@ -76,7 +78,7 @@ Notez les trois IP : elles changeront à chaque recréation de Pod. Personne ne 
 
 ### Étape 2 — Service ClusterIP
 
-**Fichier `svc-clusterip.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`svc-clusterip.yaml`](manifestes/svc-clusterip.yaml)
 
 ```yaml
 apiVersion: v1
@@ -92,13 +94,15 @@ spec:
       targetPort: 80           # port des conteneurs
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f svc-clusterip.yaml
 kubectl get svc whoami
 kubectl exec debug -- sh -c 'for i in 1 2 3 4 5 6; do wget -qO- http://whoami | grep Hostname; done'
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
@@ -114,13 +118,15 @@ Les requêtes sont **réparties** entre les trois Pods. La ClusterIP est virtuel
 
 ### Étape 3 — EndpointSlices : le lien Service → Pods
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl get endpointslices -l kubernetes.io/service-name=whoami
 kubectl scale deployment whoami --replicas=5
 kubectl get endpointslices -l kubernetes.io/service-name=whoami
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME           ADDRESSTYPE   PORTS   ENDPOINTS                                      AGE
@@ -137,6 +143,8 @@ La liste suit les Pods **en temps réel** : elle est calculée à partir du sele
 
 CoreDNS crée un nom pour chaque Service : `<service>.<namespace>.svc.cluster.local`.
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl exec debug -- nslookup whoami
 kubectl exec debug -- cat /etc/resolv.conf
@@ -144,7 +152,7 @@ kubectl run autre -n default --image=busybox:1.36 --rm -it --restart=Never -- \
   wget -qO- -T 3 http://whoami.lab10 | grep Hostname
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 Name:   whoami.lab10.svc.cluster.local
@@ -164,7 +172,7 @@ Hostname: whoami-5d8c7b9f6c-x2vbn
 
 Un NodePort ouvre le **même port** (30000-32767) sur **tous** les nœuds et le redirige vers le Service.
 
-**Fichier `svc-nodeport.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`svc-nodeport.yaml`](manifestes/svc-nodeport.yaml)
 
 ```yaml
 apiVersion: v1
@@ -181,6 +189,8 @@ spec:
       nodePort: 31008          # facultatif : choisi au hasard s'il est omis
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f svc-nodeport.yaml
 kubectl get svc whoami-np
@@ -190,7 +200,7 @@ kubectl port-forward --address 0.0.0.0 svc/whoami-np 8080:80 &      # relais ver
 
 Depuis Windows, ouvrez `http://192.168.56.10:8080` puis rechargez la page : le `Hostname` change. Arrêtez le relais avec `kill %1`.
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME        TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
@@ -200,12 +210,14 @@ Hostname: whoami-5d8c7b9f6c-p9m4z
 
 ### Étape 6 — Service LoadBalancer
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl expose deployment whoami --name=whoami-lb --type=LoadBalancer --port=80
 kubectl get svc whoami-lb
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME        TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
@@ -227,6 +239,8 @@ whoami-lb   LoadBalancer   10.98.20.114   <pending>     80:30412/TCP   5s
 
 ## 5. Exercice : un Service en panne
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl create deployment web --image=nginx:1.28-alpine --replicas=2
 kubectl apply -f /vagrant/manifests/lab10/svc-web-panne.yaml
@@ -238,6 +252,8 @@ La requête échoue. Le manifeste du Service contient **deux** erreurs. Trouvez-
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete namespace lab10

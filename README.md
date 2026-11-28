@@ -2,6 +2,8 @@
 
 <p align="center"><em>Cluster Minikube de trois nœuds dans une VM Ubuntu · Kubernetes 1.36</em></p>
 
+Dans chaque lab, les blocs sont repérés par couleur : $\color{#0969da}{\textsf{Commandes}}$ à exécuter, $\color{#8250df}{\textsf{Fichier}}$ à créer (le fichier complet se trouve aussi dans le dossier `manifestes/` du lab), $\color{#1a7f37}{\textsf{Résultat attendu}}$.
+
 | Lab | Thème |
 |---|---|
 | 01 | [Découvrir l'environnement du laboratoire](LAB-01-Environnement/LAB-01.md) |

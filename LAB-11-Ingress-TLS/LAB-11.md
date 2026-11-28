@@ -62,6 +62,8 @@ Sur le cluster, puis dans un namespace dédié `lab11` :
 
 Un objet **Ingress** n'est qu'une règle de routage ; il faut un **contrôleur** (Traefik, ingress-nginx, HAProxy…) qui la lise et route le trafic. Le dépôt fournit un manifeste Traefik exposé en NodePort.
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f /vagrant/addons/traefik.yaml
 kubectl -n traefik rollout status deployment/traefik
@@ -69,7 +71,7 @@ kubectl -n traefik get pods,svc
 kubectl get ingressclass
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME              TYPE       CLUSTER-IP     PORT(S)
@@ -79,6 +81,8 @@ traefik   traefik.io/ingress-controller   <none>       30s
 ```
 
 ### Étape 2 — Déployer deux applications
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl create namespace lab11
@@ -95,7 +99,7 @@ L'option `--name` fait afficher à chaque application son nom dans la réponse :
 
 ### Étape 3 — Routage par nom d'hôte
 
-**Fichier `ingress-hote.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`ingress-hote.yaml`](manifestes/ingress-hote.yaml)
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -121,6 +125,8 @@ spec:
               service: { name: vert, port: { number: 80 } }
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f ingress-hote.yaml
 kubectl get ingress
@@ -129,7 +135,7 @@ curl -s -H "Host: vert.lab.local" http://192.168.49.2:30080 | grep Name
 curl -s -o /dev/null -w "%{http_code}\n" -H "Host: autre.lab.local" http://192.168.49.2:30080
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME       CLASS     HOSTS                           ADDRESS   PORTS   AGE
@@ -141,11 +147,13 @@ Name: APPLICATION-VERT
 
 Pour tester depuis le navigateur Windows, relayez Traefik vers la VM, puis ajoutez les noms dans `C:\Windows\System32\drivers\etc\hosts` (Bloc-notes **en administrateur**) :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl -n traefik port-forward --address 0.0.0.0 svc/traefik 8080:80 8443:443 > /dev/null &
 ```
 
-**Fichier `hosts-windows.txt`**
+$\color{#8250df}{\textsf{Fichier}}$ [`hosts-windows.txt`](manifestes/hosts-windows.txt)
 
 ```text
 192.168.56.10  bleu.lab.local vert.lab.local app.lab.local secure.lab.local
@@ -157,7 +165,7 @@ Puis ouvrez `http://bleu.lab.local:8080` et `http://vert.lab.local:8080`.
 
 ### Étape 4 — Routage par chemin
 
-**Fichier `ingress-chemin.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`ingress-chemin.yaml`](manifestes/ingress-chemin.yaml)
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -180,13 +188,15 @@ spec:
               service: { name: vert, port: { number: 80 } }
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f ingress-chemin.yaml
 curl -s -H "Host: app.lab.local" http://192.168.49.2:30080/bleu | grep -E "Name|GET"
 curl -s -H "Host: app.lab.local" http://192.168.49.2:30080/vert/api | grep -E "Name|GET"
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 Name: APPLICATION-BLEU
@@ -201,6 +211,8 @@ GET /vert/api HTTP/1.1
 
 Générez un certificat autosigné pour `secure.lab.local` et rangez-le dans un Secret de type `kubernetes.io/tls` :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
   -keyout tls.key -out tls.crt \
@@ -208,7 +220,7 @@ openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
 kubectl create secret tls secure-tls --cert=tls.crt --key=tls.key
 ```
 
-**Fichier `ingress-tls.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`ingress-tls.yaml`](manifestes/ingress-tls.yaml)
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -230,6 +242,8 @@ spec:
               service: { name: vert, port: { number: 80 } }
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f ingress-tls.yaml
 R="--resolve secure.lab.local:30443:192.168.49.2"
@@ -237,7 +251,7 @@ curl -sk $R https://secure.lab.local:30443 | grep Name
 echo | openssl s_client -connect 192.168.49.2:30443 -servername secure.lab.local 2>/dev/null | openssl x509 -noout -subject -enddate
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 Name: APPLICATION-VERT
@@ -269,6 +283,8 @@ Traefik, comme la plupart des contrôleurs, implémente les deux. Les règles de
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete namespace lab11

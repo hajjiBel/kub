@@ -60,6 +60,8 @@ Dans un namespace dédié `lab15` :
 
 ### Étape 1 — Votre identité
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl create namespace lab15
 kubectl config set-context --current --namespace=lab15
@@ -68,7 +70,7 @@ kubectl auth whoami
 kubectl auth can-i '*' '*' --all-namespaces
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 ATTRIBUTE                                           VALUE
@@ -87,7 +89,7 @@ Vous êtes administrateur : tous les droits. Personne d'autre ne doit l'être.
 
 ### Étape 2 — Un compte de service en lecture seule
 
-**Fichier `rbac-lecteur.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`rbac-lecteur.yaml`](manifestes/rbac-lecteur.yaml)
 
 ```yaml
 apiVersion: v1
@@ -118,6 +120,8 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f rbac-lecteur.yaml
 SA=system:serviceaccount:lab15:supervision
@@ -127,7 +131,7 @@ kubectl auth can-i list pods --as=$SA -n default
 kubectl auth can-i --list --as=$SA | head -5
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 yes
@@ -140,6 +144,8 @@ pods            []                  []               [get list watch]
 
 Vérifiez depuis un Pod qui utilise ce compte :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl run web --image=nginx:1.28-alpine
 kubectl run sonde --image=registry.k8s.io/kubectl:v1.36.0 --overrides='{"spec":{"serviceAccountName":"supervision"}}' \
@@ -148,7 +154,7 @@ kubectl run sonde --image=registry.k8s.io/kubectl:v1.36.0 --overrides='{"spec":{
   --rm -it --restart=Never -- delete pod web
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME    READY   STATUS    RESTARTS   AGE
@@ -161,6 +167,8 @@ Error from server (Forbidden): pods "web" is forbidden: User "system:serviceacco
 ### Étape 3 — Un utilisateur par certificat
 
 Kubernetes n'a pas de base d'utilisateurs : un utilisateur est **un certificat signé par l'autorité du cluster**, dont le `CN` donne le nom et le `O` le groupe.
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 openssl genrsa -out alice.key 2048
@@ -181,7 +189,7 @@ kubectl get csr alice -o jsonpath='{.status.certificate}' | base64 -d > alice.cr
 openssl x509 -in alice.crt -noout -subject -enddate
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 certificatesigningrequest.certificates.k8s.io/alice approved
@@ -190,6 +198,8 @@ notAfter=Dec  4 10:20:31 2026 GMT
 ```
 
 Créez un kubeconfig pour Alice et donnez au **groupe** `dev` le rôle prédéfini `view` dans `lab15` :
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl config set-credentials alice --client-certificate=alice.crt --client-key=alice.key --embed-certs
@@ -200,7 +210,7 @@ kubectl --context=alice@lab delete pod web
 kubectl --context=alice@lab get secrets
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME   READY   STATUS    RESTARTS   AGE
@@ -215,6 +225,8 @@ Le rôle `view` exclut volontairement les Secrets.
 
 Créez une base et une API, plus un Pod « intrus » :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl run db --image=nginx:1.28-alpine --labels=role=db --expose --port=80
 kubectl run api --image=busybox:1.36 --labels=role=api -- sleep 7200
@@ -225,7 +237,7 @@ kubectl exec intrus -- wget -qO- -T 2 http://db | grep -c nginx
 
 Les deux réussissent (`2`) : par défaut, tout est ouvert. Interdisez tout trafic entrant dans le namespace, puis autorisez uniquement `api` → `db` :
 
-**Fichier `netpol.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`netpol.yaml`](manifestes/netpol.yaml)
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -255,13 +267,15 @@ spec:
           protocol: TCP
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f netpol.yaml
 kubectl exec api -- wget -qO- -T 2 http://db | grep -c nginx
 kubectl exec intrus -- wget -qO- -T 2 http://db
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 2
@@ -282,6 +296,8 @@ command terminated with exit code 1
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete namespace lab15

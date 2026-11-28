@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: par-hote
+spec:
+  ingressClassName: traefik          # quel contrôleur doit appliquer la règle
+  rules:
+    - host: bleu.lab.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: bleu, port: { number: 80 } }
+    - host: vert.lab.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: vert, port: { number: 80 } }

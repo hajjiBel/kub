@@ -60,6 +60,8 @@ Avec `kubectl` uniquement :
 
 ### Étape 1 — Configurer son poste de travail
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 grep -E "alias k=|completion" ~/.bashrc     # installés par le provisionnement de la VM
 kubectl config current-context             # minikube
@@ -80,6 +82,8 @@ Toute commande suit le même modèle : `kubectl <verbe> <type> [<nom>] [options]
 | `logs` | `kubectl logs -n kube-system <pod>` | Journaux d'un conteneur |
 | `apply` / `delete` | `kubectl apply -f fichier.yaml` | Créer, modifier, supprimer |
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl cluster-info
 kubectl api-resources | head -15          # types d'objets, noms courts, namespaced ?
@@ -88,7 +92,7 @@ kubectl get pods -n kube-system -o wide
 kubectl describe node minikube-m02 | sed -n '/Conditions:/,/Addresses:/p'
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 Kubernetes control plane is running at https://192.168.49.2:8443
@@ -104,6 +108,8 @@ NAME          SHORTNAMES   APIVERSION   NAMESPACED   KIND
 
 ### Étape 3 — Formats de sortie
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl get node minikube-m02 -o yaml | head -30
 kubectl get nodes -o jsonpath='{.items[*].metadata.name}{"\n"}'
@@ -111,7 +117,7 @@ kubectl get nodes -o custom-columns=NOEUD:.metadata.name,VERSION:.status.nodeInf
 kubectl get pods -A -o json | jq -r '.items[] | "\(.spec.nodeName)\t\(.metadata.name)"' | sort | head
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 minikube minikube-m02 minikube-m03
@@ -131,12 +137,14 @@ minikube-m03   v1.36.x   192.168.49.4
 
 ### Étape 4 — Lire la documentation intégrée
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl explain pod.spec.containers.imagePullPolicy
 kubectl explain deployment.spec --recursive | head -20
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 FIELD: imagePullPolicy <string>
@@ -152,6 +160,8 @@ DESCRIPTION:
 
 ### Étape 5 — Événements, journaux et API
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl get events -A --sort-by=.lastTimestamp | tail -10
 kubectl logs -n kube-system -l k8s-app=kube-dns --tail=5
@@ -159,7 +169,7 @@ kubectl get --raw /readyz?verbose | tail -3
 kubectl get pods -n kube-system -v=6 2>&1 | grep GET
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 [+]etcd ok

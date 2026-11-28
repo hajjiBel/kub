@@ -63,13 +63,15 @@ Dans un namespace dédié `lab12` :
 
 ### Étape 1 — Créer le Deployment
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl create namespace lab12
 kubectl config set-context --current --namespace=lab12
 mkdir -p ~/lab12 && cd ~/lab12
 ```
 
-**Fichier `vitrine.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`vitrine.yaml`](manifestes/vitrine.yaml)
 
 ```yaml
 apiVersion: apps/v1
@@ -114,12 +116,14 @@ spec:
       nodePort: 31200
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f vitrine.yaml
 kubectl get deploy,rs,pods -l app=vitrine
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
@@ -132,13 +136,13 @@ replicaset.apps/vitrine-6c9f4d7b8d   4         4         4       12s
 
 Ouvrez **trois terminaux** sur `minikube` :
 
-*Terminal 2 — trafic*
+$\color{#0969da}{\textsf{Commandes · Terminal 2 · trafic}}$
 
 ```bash
 while true; do curl -s -o /dev/null -w "%{http_code} " http://192.168.49.2:31200; sleep 0.3; done
 ```
 
-*Terminal 3 — observation*
+$\color{#0969da}{\textsf{Commandes · Terminal 3 · observation}}$
 
 ```bash
 kubectl get rs -n lab12 -l app=vitrine -w
@@ -146,13 +150,15 @@ kubectl get rs -n lab12 -l app=vitrine -w
 
 Dans le terminal 1, lancez la mise à jour :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl set image deployment/vitrine nginx=nginx:1.28-alpine
 kubectl annotate deployment/vitrine kubernetes.io/change-cause="v2 : nginx 1.28" --overwrite
 kubectl rollout status deployment/vitrine
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 Waiting for deployment "vitrine" rollout to finish: 1 out of 4 new replicas have been updated...
@@ -169,6 +175,8 @@ Le terminal 2 n'affiche que des `200` : aucune requête perdue. Le terminal 3 mo
 
 Déployez une version qui n'existe pas :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl set image deployment/vitrine nginx=nginx:1.29-introuvable
 kubectl annotate deployment/vitrine kubernetes.io/change-cause="v3 : image erronée" --overwrite
@@ -176,7 +184,7 @@ kubectl rollout status deployment/vitrine --timeout=40s
 kubectl get pods -l app=vitrine
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 error: timed out waiting for the condition
@@ -192,6 +200,8 @@ Grâce à `maxUnavailable: 0`, les 4 Pods en 1.28 sont **intacts** : le site fon
 
 ### Étape 4 — Revenir en arrière
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl rollout history deployment/vitrine
 kubectl rollout undo deployment/vitrine
@@ -200,7 +210,7 @@ kubectl rollout undo deployment/vitrine --to-revision=1      # retour à la 1.27
 kubectl get deploy vitrine -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 REVISION  CHANGE-CAUSE
@@ -214,6 +224,8 @@ nginx:1.27-alpine
 > **Astuce** — En production, on ne modifie pas l'image en ligne de commande : on change le manifeste dans Git, et `kubectl apply` (ou un outil GitOps comme Argo CD) applique. L'historique de référence devient celui de Git.
 
 ### Étape 5 — Autres opérations
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl scale deployment vitrine --replicas=6          # mise à l'échelle : aucun nouveau ReplicaSet
@@ -252,6 +264,8 @@ Publiez knote vers Windows (`kubectl port-forward --address 0.0.0.0 svc/knote 80
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete namespace lab12

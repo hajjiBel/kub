@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: campagne
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: campagne }
+  template:
+    metadata:
+      labels: { app: campagne }
+    spec:
+      containers:
+        - name: php
+          image: registry.k8s.io/hpa-example
+          ports:
+            - containerPort: 80
+          resources:
+            requests: { cpu: 200m }          # l'HPA calcule un pourcentage de cette valeur
+            limits:   { cpu: 500m }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: campagne
+spec:
+  selector: { app: campagne }
+  ports:
+    - port: 80
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: campagne
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: campagne
+  minReplicas: 1
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50             # viser 50 % des requests CPU

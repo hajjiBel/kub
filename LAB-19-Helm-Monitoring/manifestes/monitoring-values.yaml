@@ -1,0 +1,22 @@
+grafana:
+  service:
+    type: NodePort
+    nodePort: 31005              # Grafana joignable depuis la VM
+  adminPassword: Formation2026   # à placer dans un Secret en production
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 31090
+  prometheusSpec:
+    retention: 12h               # labo : faible conservation
+    resources:
+      requests: { cpu: 200m, memory: 400Mi }
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: { cpu: 20m, memory: 32Mi }
+# Composants du control plane (Minikube comme kubeadm) : ils écoutent sur 127.0.0.1,
+# Prometheus ne peut pas les interroger sans reconfiguration.
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeEtcd: { enabled: false }

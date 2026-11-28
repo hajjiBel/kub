@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: analyse
+spec:
+  tolerations:                  # autorise le nœud teinté…
+    - key: equipe
+      operator: Equal
+      value: data
+      effect: NoSchedule
+  nodeSelector:                 # …et le demande explicitement
+    kubernetes.io/hostname: minikube-m02
+  containers:
+    - name: web
+      image: nginx:1.28-alpine

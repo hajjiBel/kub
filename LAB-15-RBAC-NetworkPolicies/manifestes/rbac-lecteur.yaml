@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: supervision
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lecteur-pods
+rules:
+  - apiGroups: [""]                 # "" = groupe core (pods, services…)
+    resources: ["pods", "pods/log"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: supervision-lit-pods
+subjects:
+  - kind: ServiceAccount
+    name: supervision
+    namespace: lab15
+roleRef:
+  kind: Role
+  name: lecteur-pods
+  apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: whoami
+spec:
+  type: ClusterIP              # type par défaut : accessible dans le cluster uniquement
+  selector:
+    app: whoami                # les Pods ciblés
+  ports:
+    - port: 80                 # port du Service
+      targetPort: 80           # port des conteneurs

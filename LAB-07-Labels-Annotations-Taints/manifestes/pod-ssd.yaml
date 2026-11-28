@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: base-ssd
+spec:
+  nodeSelector:
+    disque: ssd                 # uniquement sur un nœud portant ce label
+  containers:
+    - name: web
+      image: nginx:1.28-alpine

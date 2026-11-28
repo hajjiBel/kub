@@ -1,0 +1,19 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sauvegarde
+spec:
+  schedule: "*/1 * * * *"           # chaque minute (syntaxe cron)
+  timeZone: Africa/Tunis
+  concurrencyPolicy: Forbid         # pas de nouvelle exécution si la précédente tourne
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: sauvegarde
+              image: busybox:1.36
+              command: ["sh", "-c", "echo \"Sauvegarde du $(date '+%F %T')\""]

@@ -62,12 +62,14 @@ Sur le cluster du LAB 02 :
 
 ### Étape 1 — Les namespaces existants
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl get namespaces
 kubectl get pods -A --no-headers | awk '{print $1}' | sort | uniq -c
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME              STATUS   AGE
@@ -89,12 +91,14 @@ kube-system       Active   1d
 
 De façon impérative pour le premier, déclarative pour le second :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 mkdir -p ~/lab04 && cd ~/lab04
 kubectl create namespace development
 ```
 
-**Fichier `ns-production.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`ns-production.yaml`](manifestes/ns-production.yaml)
 
 ```yaml
 apiVersion: v1
@@ -105,6 +109,8 @@ metadata:
     env: production
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f ns-production.yaml
 kubectl get ns --show-labels | grep -E 'development|production'
@@ -114,6 +120,8 @@ kubectl get ns --show-labels | grep -E 'development|production'
 
 Créez trois Pods `nginx:1.28-alpine` : un par namespace.
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl run www-0 --image=nginx:1.28-alpine                       # namespace default
 kubectl run www-1 --image=nginx:1.28-alpine -n development
@@ -122,7 +130,7 @@ kubectl run www-1 --image=nginx:1.28-alpine -n production        # même nom, au
 kubectl get pods -A -l run --sort-by=.metadata.namespace
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAMESPACE     NAME    READY   STATUS    RESTARTS   AGE
@@ -138,6 +146,8 @@ production    www-2   1/1     Running   0          15s
 
 Taper `-n production` à chaque commande est source d'erreurs. Changez le namespace par défaut de votre contexte :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl config set-context --current --namespace=production
 kubectl get pods                                   # pods de production, sans -n
@@ -151,12 +161,14 @@ kubectl config set-context --current --namespace=default
 
 Un namespace est une frontière de **noms** et de **droits**, pas de réseau. Depuis `development`, interrogez le Pod de `production` :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 IP=$(kubectl get pod www-2 -n production -o jsonpath='{.status.podIP}')
 kubectl run client -n development --image=busybox:1.36 --rm -it --restart=Never -- wget -qO- -T 3 http://$IP | head -4
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 <!DOCTYPE html>
@@ -169,12 +181,14 @@ La requête passe : par défaut, **tous les Pods se joignent**, quel que soit le
 
 ### Étape 6 — Supprimer un environnement
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl delete namespace development production
 kubectl get pods -A -l run
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAMESPACE   NAME    READY   STATUS    RESTARTS   AGE
@@ -195,6 +209,8 @@ Supprimer un namespace supprime **tout son contenu**. Seul `www-0`, dans `defaul
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete pod www-0 web --ignore-not-found

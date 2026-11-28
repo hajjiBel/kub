@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: par-chemin
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: app.lab.local
+      http:
+        paths:
+          - path: /bleu
+            pathType: Prefix
+            backend:
+              service: { name: bleu, port: { number: 80 } }
+          - path: /vert
+            pathType: Prefix
+            backend:
+              service: { name: vert, port: { number: 80 } }

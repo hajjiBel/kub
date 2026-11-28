@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  DATABASE: mongodb
+  DATABASE_URI: mongodb://mongo:27017/dev
+  LOG_LEVEL: info

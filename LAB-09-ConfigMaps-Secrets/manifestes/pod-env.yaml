@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-env
+spec:
+  restartPolicy: Never
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c", "env | grep -E 'DATABASE|LOG|NIVEAU' | sort; sleep 3600"]
+      envFrom:                          # toutes les clés deviennent des variables
+        - configMapRef:
+            name: app-config
+      env:
+        - name: NIVEAU_LOG              # une seule clé, sous un autre nom
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: LOG_LEVEL

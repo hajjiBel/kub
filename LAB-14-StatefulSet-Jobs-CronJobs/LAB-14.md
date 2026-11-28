@@ -63,6 +63,8 @@ Dans un namespace dédié `lab14` :
 
 ### Étape 1 — Préparer l'espace de travail
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl create namespace lab14
 kubectl config set-context --current --namespace=lab14
@@ -72,7 +74,7 @@ kubectl get storageclass            # local-path (default) doit exister (LAB 13)
 
 ### Étape 2 — Créer un StatefulSet
 
-**Fichier `statefulset.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`statefulset.yaml`](manifestes/statefulset.yaml)
 
 ```yaml
 apiVersion: v1
@@ -119,12 +121,14 @@ spec:
 
 Suivez la création dans un second terminal (`kubectl get pods -n lab14 -w`), puis :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f statefulset.yaml
 kubectl get pods,pvc -l app=cache
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME          READY   STATUS    RESTARTS   AGE
@@ -143,13 +147,15 @@ Les Pods sont créés **dans l'ordre**, `cache-0` d'abord, chacun attendant que 
 
 Chaque Pod écrit son nom dans son propre volume :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 for i in 0 1 2; do kubectl exec cache-$i -- sh -c 'echo "Je suis $(hostname)" > /usr/share/nginx/html/index.html'; done
 kubectl run client --image=busybox:1.36 --rm -it --restart=Never -- sh -c \
   'nslookup cache | grep Address; wget -qO- http://cache-1.cache'
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 Address: 10.244.194.80
@@ -160,13 +166,15 @@ Je suis cache-1
 
 Supprimez maintenant `cache-1` :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl delete pod cache-1
 kubectl wait --for=condition=Ready pod/cache-1 --timeout=60s
 kubectl exec cache-1 -- cat /usr/share/nginx/html/index.html
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 Je suis cache-1
@@ -183,6 +191,8 @@ Le Pod recréé porte **le même nom**, répond au **même nom DNS** (`cache-1.c
 
 ### Étape 4 — Mise à l'échelle ordonnée
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl scale statefulset cache --replicas=1
 kubectl get pods,pvc -l app=cache
@@ -194,7 +204,7 @@ Les Pods `cache-2` puis `cache-1` sont supprimés, dans cet ordre. Leurs PVC **r
 
 ### Étape 5 — Job : un traitement qui se termine
 
-**Fichier `job.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`job.yaml`](manifestes/job.yaml)
 
 ```yaml
 apiVersion: batch/v1
@@ -215,13 +225,15 @@ spec:
           command: ["sh", "-c", "echo \"Pod $HOSTNAME : calcul…\"; sleep 5; echo 'pi = 3.14159'"]
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f job.yaml
 kubectl get job calcul-pi -w          # Ctrl+C quand COMPLETIONS = 3/3
 kubectl logs -l job-name=calcul-pi --prefix
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME        STATUS     COMPLETIONS   DURATION   AGE
@@ -234,7 +246,7 @@ Un Job en échec est retenté jusqu'à `backoffLimit`. Testez-le : `kubectl crea
 
 ### Étape 6 — CronJob : un traitement planifié
 
-**Fichier `cronjob.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`cronjob.yaml`](manifestes/cronjob.yaml)
 
 ```yaml
 apiVersion: batch/v1
@@ -258,13 +270,15 @@ spec:
               command: ["sh", "-c", "echo \"Sauvegarde du $(date '+%F %T')\""]
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f cronjob.yaml
 sleep 130; kubectl get cronjob,jobs
 kubectl create job sauvegarde-manuelle --from=cronjob/sauvegarde    # exécution immédiate
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME                       SCHEDULE      TIMEZONE       SUSPEND   ACTIVE   LAST SCHEDULE
@@ -285,6 +299,8 @@ job.batch/sauvegarde-29400563   Complete   1/1           4s         25s
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete namespace lab14            # supprime aussi les PVC du namespace

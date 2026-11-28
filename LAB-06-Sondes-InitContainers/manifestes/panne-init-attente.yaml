@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-attente
+  labels:
+    scenario: panne-init
+spec:
+  initContainers:
+    - name: attendre-db
+      image: busybox:1.36
+      command:
+        - sh
+        - -c
+        - |
+          until nslookup atelier-db.lab06.svc.cluster.local > /dev/null 2>&1; do
+            echo "atelier-db introuvable, nouvel essai dans 3 s"
+            sleep 3
+          done
+          echo "atelier-db résolu : démarrage autorisé"
+  containers:
+    - name: web
+      image: nginx:1.28-alpine

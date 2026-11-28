@@ -61,6 +61,8 @@ Dans un namespace dédié `lab09` :
 
 ### Étape 1 — Préparer l'espace de travail
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl create namespace lab09
 kubectl config set-context --current --namespace=lab09
@@ -69,7 +71,7 @@ mkdir -p ~/lab09 && cd ~/lab09
 
 ### Étape 2 — Variables d'environnement depuis une ConfigMap
 
-**Fichier `cm-app.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`cm-app.yaml`](manifestes/cm-app.yaml)
 
 ```yaml
 apiVersion: v1
@@ -82,7 +84,7 @@ data:
   LOG_LEVEL: info
 ```
 
-**Fichier `pod-env.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`pod-env.yaml`](manifestes/pod-env.yaml)
 
 ```yaml
 apiVersion: v1
@@ -106,12 +108,14 @@ spec:
               key: LOG_LEVEL
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f cm-app.yaml -f pod-env.yaml
 kubectl logs pod-env
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 DATABASE=mongodb
@@ -121,6 +125,8 @@ NIVEAU_LOG=info
 ```
 
 Modifiez la ConfigMap, puis relisez les variables :
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl patch configmap app-config -p '{"data":{"LOG_LEVEL":"debug"}}'
@@ -137,7 +143,7 @@ Objectif : un nginx qui redirige `/whoami` vers l'application `whoami`, qui rép
 
 #### L'application whoami
 
-**Fichier `whoami.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`whoami.yaml`](manifestes/whoami.yaml)
 
 ```yaml
 apiVersion: v1
@@ -167,7 +173,7 @@ spec:
 
 #### La configuration du proxy
 
-**Fichier `proxy.conf`**
+$\color{#8250df}{\textsf{Fichier}}$ [`proxy.conf`](manifestes/proxy.conf)
 
 ```nginx
 server {
@@ -181,6 +187,8 @@ server {
 }
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f whoami.yaml
 kubectl create configmap proxy-config --from-file=default.conf=proxy.conf
@@ -191,7 +199,7 @@ La clé `default.conf` deviendra le **nom du fichier** dans le conteneur.
 
 #### Le proxy
 
-**Fichier `proxy.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`proxy.yaml`](manifestes/proxy.yaml)
 
 ```yaml
 apiVersion: v1
@@ -226,6 +234,8 @@ spec:
       nodePort: 31600
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f proxy.yaml
 kubectl exec proxy -- cat /etc/nginx/conf.d/default.conf | head -3
@@ -233,7 +243,7 @@ curl -s http://192.168.49.2:31600/
 curl -s http://192.168.49.2:31600/whoami | grep -E 'Hostname|X-Real|GET'
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 Proxy OK - essayez /whoami
@@ -247,6 +257,8 @@ Depuis Windows : lancez `kubectl port-forward --address 0.0.0.0 svc/proxy 8080:8
 
 ### Étape 4 — Un mot de passe dans un Secret
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl create secret generic mysql-secrets \
   --from-literal=root-password='S3cret!Lab09' \
@@ -255,7 +267,7 @@ kubectl get secret mysql-secrets -o yaml | grep -A2 '^data'
 kubectl get secret mysql-secrets -o jsonpath='{.data.root-password}' | base64 -d; echo
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 data:
@@ -268,7 +280,7 @@ S3cret!Lab09
 
 Utilisez-le dans MySQL :
 
-**Fichier `mysql.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`mysql.yaml`](manifestes/mysql.yaml)
 
 ```yaml
 apiVersion: v1
@@ -309,6 +321,8 @@ spec:
         defaultMode: 0400
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f mysql.yaml
 kubectl wait --for=condition=Ready pod/mysql --timeout=120s
@@ -316,7 +330,7 @@ kubectl exec mysql -- ls -l /etc/secrets/
 kubectl exec mysql -- sh -c 'mysql -uappli -p"$MYSQL_PASSWORD" -e "SHOW DATABASES;"'
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 lrwxrwxrwx 1 root root 20 Nov 26 11:40 root-password -> ..data/root-password
@@ -340,6 +354,8 @@ Le proxy doit aussi servir une page de maintenance.
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete namespace lab09

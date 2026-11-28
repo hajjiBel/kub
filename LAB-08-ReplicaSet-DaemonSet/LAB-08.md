@@ -54,6 +54,8 @@ Dans un namespace dédié `lab08` :
 
 ### Étape 1 — Préparer l'espace de travail
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl create namespace lab08
 kubectl config set-context --current --namespace=lab08
@@ -62,7 +64,7 @@ mkdir -p ~/lab08 && cd ~/lab08
 
 ### Étape 2 — Créer un ReplicaSet
 
-**Fichier `replicaset.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`replicaset.yaml`](manifestes/replicaset.yaml)
 
 ```yaml
 apiVersion: apps/v1
@@ -84,12 +86,14 @@ spec:
           image: nginx:1.28-alpine
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f replicaset.yaml
 kubectl get rs,pods -o wide
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME                   DESIRED   CURRENT   READY   AGE
@@ -103,6 +107,8 @@ pod/site-tm6vd   1/1     Running   0          8s    minikube-m02
 ### Étape 3 — Auto-réparation et mise à l'échelle
 
 Dans un second terminal, suivez les Pods : `kubectl get pods -n lab08 -w`. Puis supprimez-en un :
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete pod $(kubectl get pods -l app=site -o name | head -1 | cut -d/ -f2)
@@ -120,6 +126,8 @@ Le Pod supprimé est **remplacé** en une seconde, par un Pod au nom différent.
 
 Un ReplicaSet possède **tout** Pod qui correspond à son selector, même s'il ne l'a pas créé. Créez un Pod « orphelin » portant le label `app=site` :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl run intrus --image=busybox:1.36 --labels=app=site -- sleep 3600
 kubectl get pods -l app=site
@@ -127,13 +135,15 @@ kubectl get pods -l app=site
 
 Le ReplicaSet compte désormais 3 Pods pour 2 désirés : il **supprime** l'un d'eux, souvent `intrus`. Inversement, retirer le label d'un Pod le sort du ReplicaSet, qui le remplace aussitôt :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 POD=$(kubectl get pods -l app=site -o name | head -1)
 kubectl label $POD app=quarantaine --overwrite
 kubectl get pods -L app
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME         READY   STATUS    RESTARTS   AGE   APP
@@ -146,7 +156,7 @@ site-zp7cw   1/1     Running   0          2s    site
 
 ### Étape 5 — Un agent par nœud : DaemonSet
 
-**Fichier `daemonset.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`daemonset.yaml`](manifestes/daemonset.yaml)
 
 ```yaml
 apiVersion: apps/v1
@@ -183,13 +193,15 @@ spec:
             path: /var/log/pods
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f daemonset.yaml
 kubectl get ds,pods -l app=collecteur -o wide
 kubectl logs -l app=collecteur --prefix --tail=1
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME                        DESIRED   CURRENT   READY   NODE SELECTOR   AGE
@@ -212,6 +224,8 @@ Un DaemonSet n'a pas de `replicas` : il place **un Pod par nœud éligible**, et
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete namespace lab08

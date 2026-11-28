@@ -80,6 +80,8 @@ Dans la VM `k8s-lab` :
 
 Dans la VM (`vagrant ssh`) :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 minikube start \
   --driver=docker --nodes=3 --cpus=2 --memory=2048 \
@@ -87,7 +89,7 @@ minikube start \
   --kubernetes-version=v1.36.0
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 😄  minikube v1.37.x on Ubuntu 24.04
@@ -105,13 +107,15 @@ Le démarrage prend 4 à 8 minutes la première fois (téléchargement des image
 
 ### Étape 2 — Vérifier le cluster
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 minikube status
 kubectl get nodes -o wide
 kubectl get pods -n kube-system -o wide
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 minikube
@@ -140,13 +144,15 @@ Retrouvez dans cette liste chaque composant du schéma de la partie 2.1. `etcd`,
 
 Sur un cluster kubeadm de production, le control plane refuse les Pods applicatifs grâce à une **taint**, et les workers portent un rôle. Minikube ne le fait pas : faisons-le, pour que la suite des labs se comporte comme en production.
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl taint node minikube node-role.kubernetes.io/control-plane:NoSchedule
 kubectl label node minikube-m02 minikube-m03 node-role.kubernetes.io/worker=
 kubectl get nodes
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME           STATUS   ROLES           AGE   VERSION
@@ -159,6 +165,8 @@ minikube-m03   Ready    worker          4m    v1.36.0
 
 Un nœud Minikube est un conteneur, mais on y entre comme sur un serveur :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 docker ps --format '{{.Names}}\t{{.Status}}'          # les 3 « nœuds »
 minikube ssh -n minikube -- ls /etc/kubernetes/manifests
@@ -166,7 +174,7 @@ minikube ssh -n minikube-m02 -- sudo crictl ps --name calico
 minikube ssh -n minikube-m02 -- systemctl is-active kubelet
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 minikube-m03   Up 6 minutes
@@ -182,13 +190,15 @@ active
 
 ### Étape 4 — Premier Pod et accès depuis Windows
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl run test --image=nginx:1.28-alpine
 kubectl get pod test -o wide
 kubectl port-forward --address 0.0.0.0 pod/test 8080:80 &
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME   READY   STATUS    RESTARTS   AGE   IP             NODE
@@ -197,6 +207,8 @@ Forwarding from 0.0.0.0:8080 -> 80
 ```
 
 Le Pod reçoit une IP du réseau des Pods (`10.244.0.0/16`) et s'exécute sur un **worker** : la taint protège le control plane. Ouvrez `http://192.168.56.10:8080` dans le navigateur Windows : la page d'accueil de nginx s'affiche.
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kill %1
@@ -218,11 +230,13 @@ kubectl delete pod test
 
 ## 6. Sauvegarder l'état
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 exit
 ```
 
-*PowerShell : Windows*
+$\color{#0969da}{\textsf{Commandes PowerShell · Windows}}$
 
 ```powershell
 vagrant snapshot save cluster-propre

@@ -72,6 +72,8 @@ Dans un namespace dédié `lab07` :
 
 ### Étape 1 — Préparer l'espace de travail
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl create namespace lab07
 kubectl config set-context --current --namespace=lab07
@@ -82,6 +84,8 @@ mkdir -p ~/lab07 && cd ~/lab07
 
 Créez quatre Pods étiquetés avec deux dimensions, `app` et `env` :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 for p in front:prod front:dev api:prod api:dev; do
   kubectl run ${p%:*}-${p#*:} --image=nginx:1.28-alpine --labels="app=${p%:*},env=${p#*:}"
@@ -89,7 +93,7 @@ done
 kubectl get pods --show-labels
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME         READY   STATUS    RESTARTS   AGE   LABELS
@@ -98,6 +102,8 @@ api-prod     1/1     Running   0          5s    app=api,env=prod
 front-dev    1/1     Running   0          6s    app=front,env=dev
 front-prod   1/1     Running   0          6s    app=front,env=prod
 ```
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl get pods -l env=prod                       # égalité
@@ -108,6 +114,8 @@ kubectl get pods -L app,env                        # labels en colonnes
 > **Info** — Les labels sont ce qui relie les objets : un Service trouve ses Pods, un Deployment ses réplicas, une NetworkPolicy ses cibles **par un selector**, jamais par un nom.
 
 ### Étape 3 — Modifier labels et annotations
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl label pod front-dev env=staging --overwrite   # modifier
@@ -127,12 +135,14 @@ kubectl get pod front-prod -o jsonpath='{.metadata.annotations}{"\n"}'
 
 Étiquetez `minikube-m03` comme nœud à disque SSD, puis demandez ce critère dans le Pod :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl label node minikube-m03 disque=ssd
 kubectl get nodes -L disque
 ```
 
-**Fichier `pod-ssd.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`pod-ssd.yaml`](manifestes/pod-ssd.yaml)
 
 ```yaml
 apiVersion: v1
@@ -147,12 +157,14 @@ spec:
       image: nginx:1.28-alpine
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f pod-ssd.yaml
 kubectl get pod base-ssd -o wide
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME       READY   STATUS    RESTARTS   AGE   IP              NODE
@@ -167,6 +179,8 @@ Demandez maintenant un label qu'aucun nœud ne porte : `kubectl run perdu --imag
 
 Une **taint** repousse les Pods d'un nœud ; seuls ceux qui la **tolèrent** peuvent y être placés. Le control plane en porte déjà une, posée au LAB 02 :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl describe node minikube | grep Taints
 kubectl taint node minikube-m02 equipe=data:NoSchedule
@@ -174,7 +188,7 @@ kubectl create deployment flotte --image=nginx:1.28-alpine --replicas=4
 kubectl get pods -l app=flotte -o wide
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 Taints:             node-role.kubernetes.io/control-plane:NoSchedule
@@ -186,7 +200,7 @@ flotte-6d9f7c8b7f-7xw5m   1/1     Running   minikube-m03
 
 Tous les nouveaux Pods vont sur `minikube-m03`. Un Pod de l'équipe data tolère la taint **et** demande le nœud :
 
-**Fichier `pod-data.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`pod-data.yaml`](manifestes/pod-data.yaml)
 
 ```yaml
 apiVersion: v1
@@ -205,6 +219,8 @@ spec:
     - name: web
       image: nginx:1.28-alpine
 ```
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl apply -f pod-data.yaml
@@ -230,6 +246,8 @@ kubectl get pod analyse -o wide
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl taint node minikube-m02 equipe=data:NoSchedule-      # le tiret final retire la taint

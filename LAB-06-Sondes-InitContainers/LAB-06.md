@@ -104,11 +104,13 @@ Dans un namespace dédié `lab06` :
 
 Vérifiez que les trois nœuds sont prêts :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl get nodes
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME           STATUS   ROLES           AGE   VERSION
@@ -118,6 +120,8 @@ minikube-m03   Ready    worker          3d    v1.36.0
 ```
 
 Créez le namespace du lab, faites-en le namespace par défaut et placez-vous dans le répertoire de travail :
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl create namespace lab06
@@ -131,7 +135,7 @@ La commande `kubectl config view --minify | grep namespace` doit afficher `lab06
 
 Créez le fichier avec `nano atelier-web.yaml`. Les commentaires repèrent les éléments propres à ce lab.
 
-**Fichier `atelier-web.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`atelier-web.yaml`](manifestes/atelier-web.yaml)
 
 ```yaml
 apiVersion: apps/v1
@@ -208,12 +212,14 @@ spec:
 
 Appliquez le manifeste et suivez les Pods en continu (`Ctrl+C` pour quitter) :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f atelier-web.yaml
 kubectl get pods -w
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME                           READY   STATUS            RESTARTS   AGE
@@ -230,12 +236,14 @@ démarrage pour lui envoyer du trafic.
 
 Créez maintenant un Pod client et interrogez le Service six fois :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl run client --image=busybox:1.36 --restart=Never -- sleep 7200
 kubectl exec client -- sh -c 'for i in 1 2 3 4 5 6; do wget -qO- http://atelier-service; echo; done'
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 <h1>Boutique</h1><p>Servi par : atelier-web-7c9d8b6f5d-4kq2x</p>
@@ -250,6 +258,8 @@ Les deux Pods sont `1/1` et les réponses citent les deux noms de Pods.
 Supprimez l'un des deux Pods : le Deployment en recrée un aussitôt. Lisez les événements du nouveau Pod pendant
 son démarrage.
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl delete $(kubectl get pods -l app=atelier-web -o name | head -1)
 POD=$(kubectl get pods -l app=atelier-web --sort-by=.metadata.creationTimestamp -o name | tail -1)
@@ -258,7 +268,7 @@ kubectl describe $POD | sed -n '/Events:/,$p'
 
 La deuxième ligne range le nom du Pod le plus récent dans la variable `POD`, réutilisée dans la suite du lab.
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 Events:
@@ -280,11 +290,13 @@ s'arrêtent et le Pod devient `1/1`, sans redémarrage.
 Supprimer `startup.html` fait échouer la liveness, exactement comme une application bloquée. Suivez les Pods dans
 un second terminal (`kubectl get pods -w`), puis :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl exec $POD -c nginx -- rm /usr/share/nginx/html/startup.html
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME                           READY   STATUS    RESTARTS      AGE
@@ -296,11 +308,13 @@ atelier-web-7c9d8b6f5d-x7r4m   1/1     Running   1 (24s ago)   3m
 Environ 15 s plus tard, `RESTARTS` passe à 1. Le conteneur redémarré rejoue sa sonde startup, d'où les 20 s en
 `0/1`. Pour confirmer la cause :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl describe $POD | grep -i liveness
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
     Liveness:   exec [sh -c test -f /usr/share/nginx/html/startup.html] delay=0s timeout=1s period=5s #success=1 #failure=3
@@ -314,12 +328,14 @@ Résultat attendu :
 
 Cette fois, supprimez `ready.html`. La readiness échoue au test suivant, soit en moins de 3 s.
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl exec $POD -c nginx -- rm /usr/share/nginx/html/ready.html
 kubectl get pods -l app=atelier-web
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME                           READY   STATUS    RESTARTS     AGE
@@ -329,6 +345,8 @@ atelier-web-7c9d8b6f5d-x7r4m   0/1     Running   1 (5m ago)   6m
 
 Le conteneur tourne toujours et `RESTARTS` n'a pas bougé. Vérifiez où va le trafic :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl exec client -- sh -c 'for i in 1 2 3 4 5 6; do wget -qO- http://atelier-service; echo; done'
 kubectl get endpointslices -l kubernetes.io/service-name=atelier-service \
@@ -337,7 +355,7 @@ kubectl get endpointslices -l kubernetes.io/service-name=atelier-service \
 
 La seconde commande liste chaque Pod du Service avec son état `ready`.
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 atelier-web-7c9d8b6f5d-p8wzn  ready=true
@@ -349,6 +367,8 @@ Toutes les réponses viennent désormais du seul Pod prêt.
 ![Ce qui se passe entre l'échec de la sonde et le retrait du trafic](img/lab06-fig4.svg)
 
 Rétablissez le Pod :
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl exec $POD -c nginx -- touch /usr/share/nginx/html/ready.html
@@ -366,7 +386,7 @@ Un initContainer peut bloquer un Pod de deux façons : il **échoue**, ou il **a
 
 #### 6.1 Il échoue
 
-**Fichier `panne-init-erreur.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`panne-init-erreur.yaml`](manifestes/panne-init-erreur.yaml)
 
 ```yaml
 apiVersion: v1
@@ -390,13 +410,15 @@ spec:
       image: nginx:1.28-alpine
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f panne-init-erreur.yaml
 kubectl get pod init-erreur          # Init:Error, puis Init:CrashLoopBackOff
 kubectl logs init-erreur -c charger-config
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 Lecture de /config/app.conf
@@ -405,13 +427,15 @@ ERREUR : fichier de configuration introuvable
 
 Le conteneur `web` ne démarre jamais : l'initContainer joue son rôle de garde-fou. Supprimez le Pod :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl delete pod init-erreur
 ```
 
 #### 6.2 Il attend une dépendance
 
-**Fichier `panne-init-attente.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`panne-init-attente.yaml`](manifestes/panne-init-attente.yaml)
 
 ```yaml
 apiVersion: v1
@@ -437,6 +461,8 @@ spec:
     - name: web
       image: nginx:1.28-alpine
 ```
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl apply -f panne-init-attente.yaml
@@ -481,6 +507,8 @@ Puis : rendez un Pod indisponible sans le redémarrer, montrez l'effet sur l'End
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete namespace lab06                     # supprime tout le contenu du lab

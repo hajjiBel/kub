@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: securise
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [secure.lab.local]
+      secretName: secure-tls         # certificat présenté aux clients
+  rules:
+    - host: secure.lab.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: vert, port: { number: 80 } }

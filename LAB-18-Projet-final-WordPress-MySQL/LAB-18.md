@@ -71,6 +71,8 @@ Déployez le blog dans le namespace `blog` en respectant le cahier des charges s
 
 Prérequis : Traefik (LAB 11) et la StorageClass `local-path` par défaut (LAB 13) sont installés.
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl -n traefik get deploy traefik
 kubectl get storageclass

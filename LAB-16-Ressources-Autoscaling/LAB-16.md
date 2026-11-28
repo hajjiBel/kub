@@ -68,13 +68,15 @@ Sur le cluster, puis dans un namespace dédié `lab16` :
 
 ### Étape 1 — Installer metrics-server
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 minikube addons enable metrics-server
 kubectl -n kube-system rollout status deployment/metrics-server
 sleep 30; kubectl top nodes
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME           CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)
@@ -86,6 +88,8 @@ minikube-m03   70m          3%       580Mi           29%
 > **Info** — metrics-server interroge le kubelet de chaque nœud et ne garde que les **dernières** valeurs : c'est une source pour `kubectl top` et l'autoscaling, pas un outil d'historique. Pour des courbes dans le temps, on utilise Prometheus (LAB 19).
 
 ### Étape 2 — Requests et limits
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl create namespace lab16
@@ -99,7 +103,7 @@ mkdir -p ~/lab16 && cd ~/lab16
 | `limits.cpu` | Le noyau | Au-delà, le conteneur est ralenti (throttling) |
 | `limits.memory` | Le noyau | Au-delà, le conteneur est tué (`OOMKilled`) |
 
-**Fichier `pod-gourmand.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`pod-gourmand.yaml`](manifestes/pod-gourmand.yaml)
 
 ```yaml
 apiVersion: v1
@@ -117,13 +121,15 @@ spec:
         limits:   { cpu: 200m, memory: 100Mi }     # 150 Mi demandés > 100 Mi autorisés
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f pod-gourmand.yaml
 sleep 15; kubectl get pod gourmand
 kubectl describe pod gourmand | grep -A3 "Last State"
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME       READY   STATUS      RESTARTS     AGE
@@ -139,7 +145,7 @@ Le conteneur est tué par le noyau, puis redémarré en boucle (`CrashLoopBackOf
 
 ### Étape 3 — Encadrer un namespace
 
-**Fichier `gouvernance.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`gouvernance.yaml`](manifestes/gouvernance.yaml)
 
 ```yaml
 apiVersion: v1
@@ -165,6 +171,8 @@ spec:
     pods: "8"
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f gouvernance.yaml
 kubectl create deployment test --image=nginx:1.28-alpine --replicas=12
@@ -173,7 +181,7 @@ kubectl describe quota budget-equipe
 kubectl get events --field-selector reason=FailedCreate | tail -2
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME   READY   UP-TO-DATE   AVAILABLE   AGE
@@ -192,7 +200,7 @@ Le LimitRange a ajouté `100m` / `64Mi` à chaque conteneur ; le quota bloque le
 
 L'image `hpa-example` exécute un calcul coûteux à chaque requête.
 
-**Fichier `campagne.yaml`**
+$\color{#8250df}{\textsf{Fichier}}$ [`campagne.yaml`](manifestes/campagne.yaml)
 
 ```yaml
 apiVersion: apps/v1
@@ -245,6 +253,8 @@ spec:
           averageUtilization: 50             # viser 50 % des requests CPU
 ```
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl apply -f campagne.yaml
 kubectl get hpa campagne -w            # second terminal : laissez tourner
@@ -252,11 +262,13 @@ kubectl get hpa campagne -w            # second terminal : laissez tourner
 
 Dans le premier terminal, générez de la charge :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 kubectl run charge --image=busybox:1.36 -- sh -c "while true; do wget -q -O- http://campagne > /dev/null; done"
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 NAME       REFERENCE             TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
@@ -281,6 +293,8 @@ Arrêtez la charge : `kubectl delete pod charge`. Environ **5 minutes** plus tar
 ---
 
 ## 6. Nettoyage
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 kubectl delete namespace lab16

@@ -74,7 +74,7 @@ Sur votre poste Windows :
 
 Ouvrez **PowerShell** (pas en administrateur) :
 
-*PowerShell : Windows*
+$\color{#0969da}{\textsf{Commandes PowerShell · Windows}}$
 
 ```powershell
 vagrant --version                     # Vagrant 2.4.x
@@ -88,7 +88,7 @@ Get-ChildItem                         # Vagrantfile, provision-minikube.sh
 
 ### Étape 2 — Lire le Vagrantfile
 
-**Fichier `Vagrantfile-extrait.rb`**
+$\color{#8250df}{\textsf{Fichier}}$ [`Vagrantfile-extrait.rb`](manifestes/Vagrantfile-extrait.rb)
 
 ```ruby
 config.vm.box = "bento/ubuntu-24.04"                    # image de base
@@ -106,14 +106,14 @@ Le script `provision-minikube.sh` installe **Docker**, **kubectl**, **Minikube**
 
 ### Étape 3 — Créer la VM
 
-*PowerShell : Windows*
+$\color{#0969da}{\textsf{Commandes PowerShell · Windows}}$
 
 ```powershell
 vagrant up                            # crée la VM et exécute le script d'installation
 vagrant status
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 ==> default: Provisionnement terminé : docker 28.x · kubectl v1.36.x · v1.37.x
@@ -125,11 +125,13 @@ default                   running (virtualbox)
 
 ### Étape 4 — Explorer la VM
 
-*PowerShell : Windows*
+$\color{#0969da}{\textsf{Commandes PowerShell · Windows}}$
 
 ```powershell
 vagrant ssh
 ```
+
+$\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
 hostname; lsb_release -ds             # k8s-lab, Ubuntu 24.04
@@ -141,7 +143,7 @@ minikube version
 ls /vagrant                           # le dépôt : addons, manifests, minikube
 ```
 
-Résultat attendu :
+$\color{#1a7f37}{\textsf{Résultat attendu}}$
 
 ```text
 k8s-lab
@@ -159,11 +161,13 @@ addons  manifests  minikube  README.md
 
 Quittez la VM :
 
+$\color{#0969da}{\textsf{Commandes}}$
+
 ```bash
 exit
 ```
 
-*PowerShell : Windows*
+$\color{#0969da}{\textsf{Commandes PowerShell · Windows}}$
 
 ```powershell
 vagrant snapshot save vierge          # instantané avant le LAB 02
