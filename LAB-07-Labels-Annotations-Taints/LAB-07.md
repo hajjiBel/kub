@@ -171,9 +171,60 @@ NAME       READY   STATUS    RESTARTS   AGE   IP              NODE
 base-ssd   1/1     Running   0          6s    10.244.126.7    minikube-m03
 ```
 
-Demandez maintenant un label qu'aucun nœud ne porte : `kubectl run perdu --image=nginx:1.28-alpine --overrides='{"spec":{"nodeSelector":{"disque":"nvme"}}}'`. Le Pod reste `Pending` ; `kubectl describe pod perdu` affiche `0/3 nodes are available: ... didn't match Pod's node affinity/selector`.
+Demandez maintenant un label qu'aucun nœud ne porte :
 
-> **Astuce** — `nodeSelector` est une **exigence**. Pour une simple **préférence**, utilisez `affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution` : le Pod va sur un nœud SSD s'il y en a un de libre, ailleurs sinon.
+```bash
+kubectl run perdu --image=nginx:1.28-alpine --overrides='{"spec":{"nodeSelector":{"disque":"nvme"}}}'
+```
+
+Le Pod reste à l'état `Pending` ; la commande `kubectl describe pod perdu` affiche un message similaire à :
+
+```text
+0/3 nodes are available: ... didn't match Pod's node affinity/selector
+```
+
+> **Astuce** — `nodeSelector` est une **exigence** : le Pod doit obligatoirement être placé sur un nœud possédant le label demandé. Si aucun nœud ne correspond, le Pod reste en attente.
+>
+> Pour exprimer une simple **préférence**, utilisez `affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution`. Kubernetes privilégiera alors les nœuds correspondant au critère, mais pourra choisir un autre nœud si nécessaire.
+
+**Exemple :** supposons que le cluster possède trois workers :
+- `worker-1` avec le label `disque=ssd`.
+- `worker-2` avec le label `disque=hdd`.
+- `worker-3` avec le label `disque=hdd`.
+
+On souhaite privilégier `worker-1`, sans obliger Kubernetes à utiliser exclusivement ce nœud.
+
+fichier `pod-affinity.yaml` :
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-affinity
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.28-alpine
+
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100 # représente le poids accordé à une préférence de placement de 1 à 100
+          preference:
+            matchExpressions:
+              - key: disque
+                operator: In
+                values:
+                  - ssd
+```
+
+Si `worker-1` est disponible, Kubernetes privilégiera ce nœud puisqu'il possède le label `disque=ssd`. Si ce nœud n'est pas disponible, le scheduler pourra placer le Pod sur `worker-2` ou `worker-3`.
+
+**À retenir :**
+- `nodeSelector` : le nœud doit obligatoirement respecter le critère.
+- `preferredDuringSchedulingIgnoredDuringExecution` : le nœud correspondant au critère est privilégié, mais ce n'est pas une obligation.
+
+**Remarque pédagogique** : `IgnoredDuringExecution` signifie que si un nœud perd le label correspondant après la planification du Pod, Kubernetes ne déplace pas automatiquement ce Pod vers un autre nœud
 
 ### Étape 5 — Réserver un nœud : taints et tolerations
 
