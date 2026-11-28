@@ -280,6 +280,11 @@ kubectl get pod analyse -o wide
 
 > **Attention** — Une toleration **autorise** un nœud, elle n'y **attire** pas. Sans le `nodeSelector`, le Pod `analyse` pourrait aller sur `minikube-m03`. Taint + toleration + affinité : c'est la combinaison complète d'un nœud dédié.
 
+**À retenir **
+- Taint : repousse les Pods qui ne sont pas autorisés.
+- Toleration : permet à un Pod de supporter cette restriction.
+- nodeSelector : impose le choix du nœud.
+
 | Effet | Sur les nouveaux Pods | Sur les Pods déjà présents |
 |---|---|---|
 | `NoSchedule` | Refusés | Restent |
