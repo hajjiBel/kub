@@ -226,6 +226,8 @@ Hostname: whoami-5d8c7b9f6c-p9m4z
 
 ### Étape 6 — Service LoadBalancer
 
+Un Service LoadBalancer est un NodePort pour lequel Kubernetes demande à l'infrastructure de créer un équilibreur de charge externe. Cet équilibreur reçoit une adresse publique (ou une IP du réseau local), affichée dans la colonne EXTERNAL-IP, et répartit le trafic vers les nœuds du cluster. C'est le contrôleur du fournisseur (cloud-controller-manager chez AWS, Azure ou GCP, ou MetalLB sur site) qui fait ce travail.
+
 $\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
