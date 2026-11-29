@@ -152,6 +152,10 @@ La liste suit les Pods **en temps réel** : elle est calculée à partir du sele
 > **Attention** — Un selector qui ne correspond à aucun Pod donne un Service **sans endpoints** : il existe, a une IP, mais les connexions échouent. Premier réflexe en cas de panne : `kubectl get endpointslices -l kubernetes.io/service-name=<svc>`.
 
 ### Étape 4 — Le DNS interne
+Dans Kubernetes, CoreDNS permet aux applications de communiquer entre elles en utilisant des noms DNS plutôt que des adresses IP.
+Lorsqu'un Service est créé, Kubernetes lui associe automatiquement un nom DNS.
+Par exemple, pour un Service nommé whoami dans le namespace lab10, son nom DNS complet est :
+whoami.lab10.svc.cluster.local
 
 CoreDNS crée un nom pour chaque Service : `<service>.<namespace>.svc.cluster.local`.
 
