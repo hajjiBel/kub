@@ -242,7 +242,6 @@ NAME        TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
 whoami-lb   LoadBalancer   10.98.20.114   <pending>     80:30412/TCP   5s
 ```
 
-> **Astuce** — Avec Minikube, `minikube tunnel` (dans un second terminal, laissé ouvert) joue le rôle du fournisseur : il attribue une EXTERNAL-IP aux Services LoadBalancer, joignable depuis la VM.
 
 `<pending>` est **normal** sur notre cluster : un LoadBalancer demande à un fournisseur (AWS, Azure, GCP… ou MetalLB sur site) de créer un équilibreur externe. Sans fournisseur, il se comporte comme un NodePort (`30412` ici).
 
