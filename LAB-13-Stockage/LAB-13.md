@@ -81,35 +81,35 @@ $\color{#8250df}{\textsf{Fichier}}$ [`pv-statique.yaml`](manifestes/pv-statique.
 
 ```yaml
 apiVersion: v1
-kind: PersistentVolume
+kind: PersistentVolume                   # stockage du cluster, préparé par l'administrateur
 metadata:
   name: pv-donnees
 spec:
-  capacity:
+  capacity:                              # taille offerte par le PV
     storage: 1Gi
   accessModes: [ReadWriteOnce]           # un seul nœud à la fois en écriture
   persistentVolumeReclaimPolicy: Retain  # le PV et ses données survivent au PVC
-  storageClassName: manuel
+  storageClassName: manuel               # classe : un PVC se lie à un PV de même classe
   hostPath:
     path: /srv/pv-donnees
-    type: DirectoryOrCreate
+    type: DirectoryOrCreate              # crée le dossier sur le nœud s'il n'existe pas
   nodeAffinity:                          # un hostPath n'existe que sur un nœud
-    required:
-      nodeSelectorTerms:
-        - matchExpressions:
+    required:                            # contrainte obligatoire
+      nodeSelectorTerms:                 # conditions sur les nœuds
+        - matchExpressions:              # sélection par expression (plus riche que matchLabels)
             - key: kubernetes.io/hostname
-              operator: In
-              values: [minikube-m03]
+              operator: In               # la valeur doit figurer dans values
+              values: [minikube-m03]     # valeurs acceptées
 ---
 apiVersion: v1
-kind: PersistentVolumeClaim
+kind: PersistentVolumeClaim              # demande de stockage faite par l'utilisateur
 metadata:
   name: donnees
 spec:
   storageClassName: manuel
   accessModes: [ReadWriteOnce]
-  resources:
-    requests:
+  resources:                             # ressources demandées
+    requests:                            # minimum exigé : le PV choisi doit offrir au moins cela
       storage: 500Mi
 ```
 
@@ -149,7 +149,7 @@ spec:
           mountPath: /d
   volumes:
     - name: d
-      persistentVolumeClaim:
+      persistentVolumeClaim:         # volume fourni par un PVC
         claimName: donnees           # le Pod ne connaît que le PVC
 ```
 
@@ -243,7 +243,7 @@ spec:
   accessModes: [ReadWriteOnce]
   resources:
     requests:
-      storage: 2Gi                   # pas de storageClassName : classe par défaut
+      storage: 2Gi                   # pas de storageClassName : classe par défaut, PV créé dynamiquement
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -252,7 +252,7 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate                   # jamais deux MySQL sur le même volume
+    type: Recreate                   # supprime l'ancien Pod avant le nouveau : jamais deux MySQL sur le même volume
   selector:
     matchLabels: { app: mysql }
   template:

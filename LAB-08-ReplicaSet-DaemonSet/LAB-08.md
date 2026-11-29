@@ -68,7 +68,7 @@ $\color{#8250df}{\textsf{Fichier}}$ [`replicaset.yaml`](manifestes/replicaset.ya
 
 ```yaml
 apiVersion: apps/v1
-kind: ReplicaSet
+kind: ReplicaSet                  # contrôleur de réplicas (celui que crée un Deployment)
 metadata:
   name: site
 spec:
@@ -160,7 +160,7 @@ $\color{#8250df}{\textsf{Fichier}}$ [`daemonset.yaml`](manifestes/daemonset.yaml
 
 ```yaml
 apiVersion: apps/v1
-kind: DaemonSet
+kind: DaemonSet                                 # un Pod par nœud (pas de champ replicas)
 metadata:
   name: collecteur
 spec:
@@ -173,24 +173,24 @@ spec:
         app: collecteur
     spec:
       tolerations:                              # aussi sur le control plane
-        - key: node-role.kubernetes.io/control-plane
+        - key: node-role.kubernetes.io/control-plane   # teinte standard du control plane (valeur vide)
           effect: NoSchedule
       containers:
         - name: agent
           image: busybox:1.36
           command: ["sh", "-c", "while true; do echo \"$(date) $NODE : $(ls /var/log/pods | wc -l) Pods\"; sleep 30; done"]
-          env:
-            - name: NODE
-              valueFrom:
-                fieldRef: { fieldPath: spec.nodeName }   # nom du nœud injecté
+          env:                                  # variables d'environnement, une par une
+            - name: NODE                        # nom de la variable
+              valueFrom:                        # valeur calculée au lieu d'une valeur fixe
+                fieldRef: { fieldPath: spec.nodeName }   # API Downward : nom du nœud injecté
           volumeMounts:
             - name: logs
               mountPath: /var/log/pods
-              readOnly: true
+              readOnly: true                    # montage en lecture seule
       volumes:
         - name: logs
           hostPath:                             # dossier du nœud lui-même
-            path: /var/log/pods
+            path: /var/log/pods                 # chemin sur le nœud
 ```
 
 $\color{#0969da}{\textsf{Commandes}}$

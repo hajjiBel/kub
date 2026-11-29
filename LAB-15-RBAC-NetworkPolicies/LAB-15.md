@@ -93,31 +93,31 @@ $\color{#8250df}{\textsf{Fichier}}$ [`rbac-lecteur.yaml`](manifestes/rbac-lecteu
 
 ```yaml
 apiVersion: v1
-kind: ServiceAccount
+kind: ServiceAccount                # identité d'un Pod auprès de l'API Kubernetes
 metadata:
   name: supervision
 ---
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
+apiVersion: rbac.authorization.k8s.io/v1   # groupe d'API RBAC
+kind: Role                          # permissions limitées à un namespace
 metadata:
   name: lecteur-pods
-rules:
+rules:                              # au niveau racine (pas de spec) : liste des permissions
   - apiGroups: [""]                 # "" = groupe core (pods, services…)
-    resources: ["pods", "pods/log"]
-    verbs: ["get", "list", "watch"]
+    resources: ["pods", "pods/log"] # ressources visées (pods/log = sous-ressource)
+    verbs: ["get", "list", "watch"] # actions autorisées : lecture seule
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
+kind: RoleBinding                   # attribue un Role à des sujets
 metadata:
   name: supervision-lit-pods
-subjects:
+subjects:                           # qui reçoit les droits
   - kind: ServiceAccount
     name: supervision
-    namespace: lab15
-roleRef:
+    namespace: lab15                # namespace du sujet, obligatoire pour un ServiceAccount
+roleRef:                            # Role attribué (non modifiable après création)
   kind: Role
   name: lecteur-pods
-  apiGroup: rbac.authorization.k8s.io
+  apiGroup: rbac.authorization.k8s.io   # groupe d'API du Role référencé
 ```
 
 $\color{#0969da}{\textsf{Commandes}}$
@@ -241,12 +241,12 @@ $\color{#8250df}{\textsf{Fichier}}$ [`netpol.yaml`](manifestes/netpol.yaml)
 
 ```yaml
 apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
+kind: NetworkPolicy                 # pare-feu entre Pods (appliqué par le plugin réseau)
 metadata:
   name: refus-par-defaut
 spec:
-  podSelector: {}                   # tous les Pods du namespace
-  policyTypes: [Ingress]            # aucun trafic entrant autorisé
+  podSelector: {}                   # Pods protégés ; {} = tous les Pods du namespace
+  policyTypes: [Ingress]            # sens filtré ; sans règle ingress, aucun trafic entrant autorisé
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -257,14 +257,14 @@ spec:
     matchLabels:
       role: db                      # cible : la base
   policyTypes: [Ingress]
-  ingress:
-    - from:
+  ingress:                          # trafic entrant autorisé
+    - from:                         # sources autorisées
         - podSelector:
             matchLabels:
               role: api             # seule source autorisée
       ports:
         - port: 80
-          protocol: TCP
+          protocol: TCP             # protocole autorisé (TCP par défaut)
 ```
 
 $\color{#0969da}{\textsf{Commandes}}$

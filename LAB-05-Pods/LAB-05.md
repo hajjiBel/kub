@@ -104,16 +104,16 @@ $\color{#8250df}{\textsf{Fichier}}$ [`www.yaml`](manifestes/www.yaml)
 
 ```yaml
 apiVersion: v1
-kind: Pod
+kind: Pod                         # plus petite unité déployable
 metadata:
   name: www
   labels:
     app: www
-spec:
-  containers:
+spec:                             # état désiré de l'objet
+  containers:                     # liste des conteneurs du Pod
     - name: nginx                 # nom du conteneur, utilisé par exec et logs
-      image: nginx:1.28-alpine
-      ports:
+      image: nginx:1.28-alpine    # image à exécuter (nom:tag)
+      ports:                      # ports déclarés du conteneur
         - containerPort: 80       # informatif : documente le port écouté
 ```
 
@@ -185,7 +185,7 @@ spec:
   containers:
     - name: debug
       image: busybox:1.36
-      command: ["sleep", "7200"]     # garde le conteneur actif 2 h
+      command: ["sleep", "7200"]     # remplace l'ENTRYPOINT de l'image ; garde le conteneur actif 2 h
 ```
 
 $\color{#0969da}{\textsf{Commandes}}$
@@ -219,16 +219,16 @@ kind: Pod
 metadata:
   name: multi
 spec:
-  volumes:
-    - name: partage
-      emptyDir: {}                         # volume vide créé avec le Pod
+  volumes:                                 # volumes déclarés au niveau du Pod
+    - name: partage                        # nom référencé par volumeMounts
+      emptyDir: {}                         # volume vide créé avec le Pod, supprimé avec lui
   containers:
     - name: nginx
       image: nginx:1.28-alpine
-      volumeMounts:
+      volumeMounts:                        # où le volume apparaît dans ce conteneur
         - name: partage
-          mountPath: /usr/share/nginx/html
-    - name: producteur                     # second conteneur, même Pod
+          mountPath: /usr/share/nginx/html # chemin de montage dans le conteneur
+    - name: producteur                     # second conteneur, même Pod (même réseau, volume partagé)
       image: busybox:1.36
       command: ["sh", "-c", "while true; do date > /data/index.html; sleep 5; done"]
       volumeMounts:

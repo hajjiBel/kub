@@ -150,8 +150,8 @@ kind: Pod
 metadata:
   name: base-ssd
 spec:
-  nodeSelector:
-    disque: ssd                 # uniquement sur un nœud portant ce label
+  nodeSelector:                 # uniquement sur un nœud portant ce label
+    disque: ssd
   containers:
     - name: web
       image: nginx:1.28-alpine
@@ -209,12 +209,12 @@ metadata:
   name: analyse
 spec:
   tolerations:                  # autorise le nœud teinté…
-    - key: equipe
-      operator: Equal
-      value: data
-      effect: NoSchedule
+    - key: equipe               # clé de la teinte (taint) tolérée
+      operator: Equal           # Equal : clé et valeur identiques (Exists : clé seule)
+      value: data               # valeur de la teinte
+      effect: NoSchedule        # effet toléré
   nodeSelector:                 # …et le demande explicitement
-    kubernetes.io/hostname: minikube-m02
+    kubernetes.io/hostname: minikube-m02   # label posé automatiquement sur chaque nœud
   containers:
     - name: web
       image: nginx:1.28-alpine

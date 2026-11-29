@@ -86,7 +86,7 @@ kind: Service
 metadata:
   name: whoami
 spec:
-  type: ClusterIP              # type par défaut : accessible dans le cluster uniquement
+  type: ClusterIP              # type par défaut, écrit explicitement : accessible dans le cluster uniquement
   selector:
     app: whoami                # les Pods ciblés
   ports:

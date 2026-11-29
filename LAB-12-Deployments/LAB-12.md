@@ -78,7 +78,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: vitrine
-  annotations:
+  annotations:                       # métadonnées libres, jamais utilisées pour sélectionner
     kubernetes.io/change-cause: "v1 : nginx 1.27"   # affiché dans l'historique
 spec:
   replicas: 4
@@ -86,9 +86,9 @@ spec:
   selector:
     matchLabels:
       app: vitrine
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
+  strategy:                          # façon de remplacer les Pods lors d'une mise à jour
+    type: RollingUpdate              # remplacement progressif (valeur par défaut)
+    rollingUpdate:                   # réglages du remplacement progressif
       maxSurge: 1                    # au plus 1 Pod en plus pendant la mise à jour
       maxUnavailable: 0              # jamais moins de 4 Pods prêts
   template:
@@ -112,7 +112,7 @@ spec:
   selector:
     app: vitrine
   ports:
-    - port: 80
+    - port: 80                       # targetPort omis : il prend la valeur de port
       nodePort: 31200
 ```
 

@@ -116,9 +116,9 @@ spec:
       image: polinux/stress                      # image utilisée dans la documentation Kubernetes
       command: ["stress"]
       args: ["--vm", "1", "--vm-bytes", "150M", "--vm-hang", "1"]
-      resources:
-        requests: { cpu: 50m, memory: 64Mi }
-        limits:   { cpu: 200m, memory: 100Mi }     # 150 Mi demandés > 100 Mi autorisés
+      resources:                                 # CPU et mémoire du conteneur
+        requests: { cpu: 50m, memory: 64Mi }     # réservé : le scheduler place le Pod selon ces valeurs
+        limits:   { cpu: 200m, memory: 100Mi }   # plafond ; 150 Mi demandés > 100 Mi autorisés
 ```
 
 $\color{#0969da}{\textsf{Commandes}}$
@@ -149,26 +149,26 @@ $\color{#8250df}{\textsf{Fichier}}$ [`gouvernance.yaml`](manifestes/gouvernance.
 
 ```yaml
 apiVersion: v1
-kind: LimitRange
+kind: LimitRange                                    # valeurs par défaut et bornes par conteneur
 metadata:
   name: valeurs-par-defaut
 spec:
-  limits:
-    - type: Container
+  limits:                                           # liste des règles
+    - type: Container                               # règle appliquée à chaque conteneur
       defaultRequest: { cpu: 100m, memory: 64Mi }   # si le conteneur n'indique rien
-      default:        { cpu: 300m, memory: 128Mi }
-      max:            { cpu: "1",  memory: 512Mi }
+      default:        { cpu: 300m, memory: 128Mi }  # limits par défaut
+      max:            { cpu: "1",  memory: 512Mi }  # limite maximale acceptée
 ---
 apiVersion: v1
-kind: ResourceQuota
+kind: ResourceQuota                                 # budget total du namespace
 metadata:
   name: budget-equipe
 spec:
-  hard:
-    requests.cpu: "1"
-    requests.memory: 1Gi
-    limits.memory: 2Gi
-    pods: "8"
+  hard:                                             # plafonds à ne pas dépasser
+    requests.cpu: "1"                               # somme des requests CPU
+    requests.memory: 1Gi                            # somme des requests mémoire
+    limits.memory: 2Gi                              # somme des limits mémoire
+    pods: "8"                                       # nombre maximal de Pods
 ```
 
 $\color{#0969da}{\textsf{Commandes}}$
@@ -233,23 +233,23 @@ spec:
   ports:
     - port: 80
 ---
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
+apiVersion: autoscaling/v2                   # groupe d'API de l'autoscaling
+kind: HorizontalPodAutoscaler                # ajuste replicas selon une métrique
 metadata:
   name: campagne
 spec:
-  scaleTargetRef:
+  scaleTargetRef:                            # objet mis à l'échelle
     apiVersion: apps/v1
     kind: Deployment
     name: campagne
-  minReplicas: 1
-  maxReplicas: 6
-  metrics:
-    - type: Resource
-      resource:
+  minReplicas: 1                             # plancher
+  maxReplicas: 6                             # plafond
+  metrics:                                   # métriques surveillées
+    - type: Resource                         # CPU/mémoire fournies par metrics-server
+      resource:                              # ressource observée
         name: cpu
-        target:
-          type: Utilization
+        target:                              # valeur visée
+          type: Utilization                  # en pourcentage des requests
           averageUtilization: 50             # viser 50 % des requests CPU
 ```
 

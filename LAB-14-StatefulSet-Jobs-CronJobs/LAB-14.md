@@ -82,14 +82,14 @@ kind: Service
 metadata:
   name: cache
 spec:
-  clusterIP: None                   # Service headless : un nom DNS par Pod
+  clusterIP: None                   # Service headless : pas d'IP virtuelle, un nom DNS par Pod
   selector:
     app: cache
   ports:
     - port: 80
 ---
 apiVersion: apps/v1
-kind: StatefulSet
+kind: StatefulSet                   # Pods à identité stable et ordonnée : cache-0, cache-1, cache-2
 metadata:
   name: cache
 spec:
@@ -207,8 +207,8 @@ Les Pods `cache-2` puis `cache-1` sont supprimés, dans cet ordre. Leurs PVC **r
 $\color{#8250df}{\textsf{Fichier}}$ [`job.yaml`](manifestes/job.yaml)
 
 ```yaml
-apiVersion: batch/v1
-kind: Job
+apiVersion: batch/v1                # groupe d'API des traitements (Job, CronJob)
+kind: Job                           # exécute des Pods jusqu'à leur réussite, puis s'arrête
 metadata:
   name: calcul-pi
 spec:
@@ -216,7 +216,7 @@ spec:
   parallelism: 2                    # 2 à la fois
   backoffLimit: 2                   # 2 nouvelles tentatives en cas d'échec
   ttlSecondsAfterFinished: 600      # nettoyage automatique 10 min après la fin
-  template:
+  template:                         # pas de selector : le Job le génère lui-même
     spec:
       restartPolicy: Never
       containers:
@@ -250,20 +250,20 @@ $\color{#8250df}{\textsf{Fichier}}$ [`cronjob.yaml`](manifestes/cronjob.yaml)
 
 ```yaml
 apiVersion: batch/v1
-kind: CronJob
+kind: CronJob                       # crée un Job selon un planning
 metadata:
   name: sauvegarde
 spec:
   schedule: "*/1 * * * *"           # chaque minute (syntaxe cron)
-  timeZone: Africa/Tunis
+  timeZone: Africa/Tunis            # fuseau horaire du planning
   concurrencyPolicy: Forbid         # pas de nouvelle exécution si la précédente tourne
-  successfulJobsHistoryLimit: 3
-  failedJobsHistoryLimit: 1
-  jobTemplate:
+  successfulJobsHistoryLimit: 3     # Jobs réussis conservés
+  failedJobsHistoryLimit: 1         # Jobs en échec conservés
+  jobTemplate:                      # modèle du Job ; son spec est celui d'un Job
     spec:
       template:
         spec:
-          restartPolicy: OnFailure
+          restartPolicy: OnFailure  # OnFailure : relance le conteneur dans le même Pod en cas d'échec
           containers:
             - name: sauvegarde
               image: busybox:1.36

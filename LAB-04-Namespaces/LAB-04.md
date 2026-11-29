@@ -101,11 +101,11 @@ kubectl create namespace development
 $\color{#8250df}{\textsf{Fichier}}$ [`ns-production.yaml`](manifestes/ns-production.yaml)
 
 ```yaml
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: production
-  labels:
+apiVersion: v1                # version de l'API : v1 = groupe « core »
+kind: Namespace               # type de ressource créée
+metadata:                     # identité de l'objet (nom, labels…)
+  name: production            # nom unique de la ressource
+  labels:                     # étiquettes clé/valeur pour trier et sélectionner
     env: production
 ```
 

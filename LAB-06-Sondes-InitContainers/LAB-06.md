@@ -138,17 +138,17 @@ Créez le fichier avec `nano atelier-web.yaml`. Les commentaires repèrent les �
 $\color{#8250df}{\textsf{Fichier}}$ [`atelier-web.yaml`](manifestes/atelier-web.yaml)
 
 ```yaml
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: apps/v1                     # groupe d'API « apps » (contrôleurs)
+kind: Deployment                        # contrôleur qui maintient N Pods identiques
 metadata:
   name: atelier-web
 spec:
-  replicas: 2
-  selector:
-    matchLabels:
+  replicas: 2                           # nombre de Pods désirés
+  selector:                             # Pods gérés par ce Deployment
+    matchLabels:                        # correspondance exacte sur les labels
       app: atelier-web
-  template:
-    metadata:
+  template:                             # modèle des Pods à créer
+    metadata:                           # labels des Pods : doivent correspondre au selector
       labels:
         app: atelier-web
     spec:
@@ -159,7 +159,7 @@ spec:
         - name: preparer-site
           image: busybox:1.36
           command: ["sh", "-c"]
-          args:
+          args:                         # arguments de command ; « | » = script multiligne
             - |
               echo "<h1>Boutique</h1><p>Servi par : $(hostname)</p>" > /contenu/index.html
               touch /contenu/ready.html
@@ -180,30 +180,30 @@ spec:
               rm -f /usr/share/nginx/html/startup.html
               (sleep 20; touch /usr/share/nginx/html/startup.html) &
               exec nginx -g 'daemon off;'
-          startupProbe:                 # démarrage terminé ?
-            httpGet: { path: /startup.html, port: 80 }
-            periodSeconds: 5
+          startupProbe:                 # démarrage terminé ? (suspend les 2 autres sondes)
+            httpGet: { path: /startup.html, port: 80 }   # test HTTP : succès si code 200-399
+            periodSeconds: 5            # intervalle entre deux tests
             failureThreshold: 10        # budget : 10 x 5 s = 50 s
-          livenessProbe:                # toujours vivante ?
-            exec:
+          livenessProbe:                # toujours vivante ? sinon redémarrage du conteneur
+            exec:                       # test par commande : succès si code retour 0
               command: ["sh", "-c", "test -f /usr/share/nginx/html/startup.html"]
             periodSeconds: 5
             failureThreshold: 3
-          readinessProbe:               # prête à recevoir du trafic ?
+          readinessProbe:               # prête ? sinon retirée des endpoints du Service
             httpGet: { path: /ready.html, port: 80 }
             periodSeconds: 3
             failureThreshold: 1
----
+---                                     # séparateur : plusieurs objets dans un même fichier
 apiVersion: v1
-kind: Service
+kind: Service                           # point d'accès stable (IP + nom DNS) vers des Pods
 metadata:
   name: atelier-service
 spec:
-  selector:
+  selector:                             # Pods ciblés par leurs labels (pas de matchLabels ici)
     app: atelier-web
   ports:
-    - port: 80
-      targetPort: 80
+    - port: 80                          # port exposé par le Service
+      targetPort: 80                    # port du conteneur visé
 ```
 
 > **Info** — Le script de nginx supprime `startup.html` au démarrage puis le recrée 20 s plus tard : c'est notre
@@ -399,7 +399,7 @@ spec:
   initContainers:
     - name: charger-config
       image: busybox:1.36
-      command:
+      command:                          # liste YAML verticale, équivalente à ["sh", "-c", "…"]
         - sh
         - -c
         - |

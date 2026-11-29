@@ -75,10 +75,10 @@ $\color{#8250df}{\textsf{Fichier}}$ [`cm-app.yaml`](manifestes/cm-app.yaml)
 
 ```yaml
 apiVersion: v1
-kind: ConfigMap
+kind: ConfigMap                    # configuration non sensible, séparée de l'image
 metadata:
   name: app-config
-data:
+data:                              # paires clé/valeur (toujours des chaînes)
   DATABASE: mongodb
   DATABASE_URI: mongodb://mongo:27017/dev
   LOG_LEVEL: info
@@ -92,20 +92,20 @@ kind: Pod
 metadata:
   name: pod-env
 spec:
-  restartPolicy: Never
+  restartPolicy: Never                  # ne pas redémarrer le conteneur (défaut : Always)
   containers:
     - name: app
       image: busybox:1.36
       command: ["sh", "-c", "env | grep -E 'DATABASE|LOG|NIVEAU' | sort; sleep 3600"]
       envFrom:                          # toutes les clés deviennent des variables
-        - configMapRef:
+        - configMapRef:                 # ConfigMap source
             name: app-config
       env:
         - name: NIVEAU_LOG              # une seule clé, sous un autre nom
           valueFrom:
-            configMapKeyRef:
+            configMapKeyRef:            # lire une seule clé d'une ConfigMap
               name: app-config
-              key: LOG_LEVEL
+              key: LOG_LEVEL            # clé lue
 ```
 
 $\color{#0969da}{\textsf{Commandes}}$
@@ -217,7 +217,7 @@ spec:
           mountPath: /etc/nginx/conf.d     # remplace le dossier par les clés de la ConfigMap
   volumes:
     - name: config
-      configMap:
+      configMap:                           # volume alimenté par une ConfigMap : une clé = un fichier
         name: proxy-config
 ---
 apiVersion: v1
@@ -225,13 +225,13 @@ kind: Service
 metadata:
   name: proxy
 spec:
-  type: NodePort
+  type: NodePort                           # ouvre aussi un port sur chaque nœud
   selector:
     app: proxy
   ports:
     - port: 80
       targetPort: 80
-      nodePort: 31600
+      nodePort: 31600                      # port des nœuds (plage 30000-32767)
 ```
 
 $\color{#0969da}{\textsf{Commandes}}$
@@ -298,11 +298,11 @@ spec:
       env:
         - name: MYSQL_ROOT_PASSWORD
           valueFrom:
-            secretKeyRef:
+            secretKeyRef:                   # lire une clé d'un Secret
               name: mysql-secrets
               key: root-password
         - name: MYSQL_DATABASE
-          value: boutique
+          value: boutique                   # valeur fixe écrite dans le manifeste
         - name: MYSQL_USER
           value: appli
         - name: MYSQL_PASSWORD
@@ -316,9 +316,9 @@ spec:
           readOnly: true
   volumes:
     - name: secrets
-      secret:
-        secretName: mysql-secrets
-        defaultMode: 0400
+      secret:                               # volume alimenté par un Secret
+        secretName: mysql-secrets           # secretName (et non name comme pour configMap)
+        defaultMode: 0400                   # droits des fichiers : lecture par le propriétaire seul
 ```
 
 $\color{#0969da}{\textsf{Commandes}}$

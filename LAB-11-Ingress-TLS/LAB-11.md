@@ -102,20 +102,20 @@ L'option `--name` fait afficher à chaque application son nom dans la réponse :
 $\color{#8250df}{\textsf{Fichier}}$ [`ingress-hote.yaml`](manifestes/ingress-hote.yaml)
 
 ```yaml
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: networking.k8s.io/v1     # groupe d'API réseau
+kind: Ingress                        # routage HTTP(S) vers des Services
 metadata:
   name: par-hote
 spec:
   ingressClassName: traefik          # quel contrôleur doit appliquer la règle
-  rules:
-    - host: bleu.lab.local
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service: { name: bleu, port: { number: 80 } }
+  rules:                             # liste des règles de routage
+    - host: bleu.lab.local           # routage selon le nom d'hôte demandé (en-tête Host)
+      http:                          # règles HTTP pour cet hôte
+        paths:                       # liste des chemins
+          - path: /                  # chemin de l'URL
+            pathType: Prefix         # Prefix : ce chemin et ses sous-chemins (Exact : strict)
+            backend:                 # destination de la requête
+              service: { name: bleu, port: { number: 80 } }   # Service et port visés
     - host: vert.lab.local
       http:
         paths:
@@ -229,9 +229,9 @@ metadata:
   name: securise
 spec:
   ingressClassName: traefik
-  tls:
-    - hosts: [secure.lab.local]
-      secretName: secure-tls         # certificat présenté aux clients
+  tls:                               # HTTPS terminé par le contrôleur Ingress
+    - hosts: [secure.lab.local]      # hôtes couverts par le certificat
+      secretName: secure-tls         # Secret de type TLS : certificat présenté aux clients
   rules:
     - host: secure.lab.local
       http:

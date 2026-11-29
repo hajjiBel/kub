@@ -122,14 +122,14 @@ Adaptez les valeurs par défaut à notre contexte, dans un fichier séparé :
 $\color{#8250df}{\textsf{Fichier}}$ [`valeurs-dev.yaml`](manifestes/valeurs-dev.yaml)
 
 ```yaml
-replicaCount: 2
-image:
+replicaCount: 2        # fichier de valeurs Helm, pas un objet Kubernetes : remplit spec.replicas
+image:                 # le template assemble image: <repository>:<tag>
   repository: traefik/whoami
   tag: v1.10.1
-service:
+service:               # paramètres du Service généré par le chart
   type: NodePort
   port: 80
-resources:
+resources:             # recopié tel quel dans resources du conteneur
   requests:
     cpu: 50m
     memory: 32Mi
@@ -195,26 +195,26 @@ wc -l valeurs-completes.yaml            # plusieurs milliers de lignes : on ne s
 $\color{#8250df}{\textsf{Fichier}}$ [`monitoring-values.yaml`](manifestes/monitoring-values.yaml)
 
 ```yaml
-grafana:
+grafana:                         # valeurs transmises au sous-chart Grafana
   service:
     type: NodePort
     nodePort: 31005              # Grafana joignable depuis la VM
   adminPassword: Formation2026   # à placer dans un Secret en production
-prometheus:
+prometheus:                      # valeurs du serveur Prometheus
   service:
     type: NodePort
     nodePort: 31090
-  prometheusSpec:
+  prometheusSpec:                # recopié dans l'objet Prometheus (ressource personnalisée de l'opérateur)
     retention: 12h               # labo : faible conservation
     resources:
       requests: { cpu: 200m, memory: 400Mi }
-alertmanager:
-  alertmanagerSpec:
+alertmanager:                    # valeurs d'Alertmanager
+  alertmanagerSpec:              # recopié dans l'objet Alertmanager
     resources:
       requests: { cpu: 20m, memory: 32Mi }
 # Composants du control plane (Minikube comme kubeadm) : ils écoutent sur 127.0.0.1,
 # Prometheus ne peut pas les interroger sans reconfiguration.
-kubeControllerManager: { enabled: false }
+kubeControllerManager: { enabled: false }   # enabled: false désactive la supervision de ce composant
 kubeScheduler: { enabled: false }
 kubeEtcd: { enabled: false }
 ```
