@@ -377,7 +377,7 @@ inventaire
 
 1. Passez `mysql` à 2 réplicas. Que se passe-t-il ? Pourquoi ce n'est pas la bonne façon de répliquer une base ?
 2. Supprimez le PVC `mysql-data` alors que MySQL tourne. Que constatez-vous (`kubectl get pvc`) ? Quel mécanisme protège le volume ?
-3. Rendez persistantes les notes de knote (LAB 12) : quel champ ajouter au Deployment `mongo` ?
+
 
 ---
 
