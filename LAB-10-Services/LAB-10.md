@@ -77,6 +77,8 @@ kubectl run debug --image=busybox:1.36 -- sleep 7200
 Notez les trois IP : elles changeront à chaque recréation de Pod. Personne ne doit les utiliser directement.
 
 ### Étape 2 — Service ClusterIP
+Un ClusterIP est le type de Service Kubernetes qui permet d'exposer une application uniquement à l'intérieur du cluster.
+Il permet aux Pods de communiquer entre eux sans connaître directement les adresses IP des autres Pods.
 
 $\color{#8250df}{\textsf{Fichier}}$ [`svc-clusterip.yaml`](manifestes/svc-clusterip.yaml)
 
@@ -121,16 +123,7 @@ Un EndpointSlice est une ressource Kubernetes qui contient la liste des points d
 Dans notre exemple, il contient les adresses IP des Pods qui correspondent au Service whoami.
 
 On peut simplifier son rôle ainsi :
-Service whoami
-      |
-      v
- EndpointSlice
-      |
-      +---- 10.244.194.70
-      |
-      +---- 10.244.126.12
-      |
-      +---- 10.244.194.71
+Service whoami ---> EndpointSlice -----> [10.244.194.70, 10.244.126.44, 10.244.194.71]
 
 Autrement dit :
 - Le Service fournit un point d'accès stable.
