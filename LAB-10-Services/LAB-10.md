@@ -117,7 +117,26 @@ Hostname: whoami-5d8c7b9f6c-x2vbn
 Les requêtes sont **réparties** entre les trois Pods. La ClusterIP est virtuelle : aucune interface ne la porte ; `kube-proxy` programme sur chaque nœud des règles qui la traduisent vers l'IP d'un Pod.
 
 ### Étape 3 — EndpointSlices : le lien Service → Pods
+Un EndpointSlice est une ressource Kubernetes qui contient la liste des points d'accès (endpoints) associés à un Service.
+Dans notre exemple, il contient les adresses IP des Pods qui correspondent au Service whoami.
 
+On peut simplifier son rôle ainsi :
+Service whoami
+      |
+      v
+ EndpointSlice
+      |
+      +---- 10.244.194.70
+      |
+      +---- 10.244.126.12
+      |
+      +---- 10.244.194.71
+
+Autrement dit :
+- Le Service fournit un point d'accès stable.
+- L'EndpointSlice répertorie les adresses IP des Pods associés.
+- Kubernetes actualise cette liste lorsque les Pods changent.
+  
 $\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
