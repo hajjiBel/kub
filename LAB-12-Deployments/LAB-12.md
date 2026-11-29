@@ -90,7 +90,7 @@ spec:
     type: RollingUpdate
     rollingUpdate:
       maxSurge: 1                    # au plus 1 Pod en plus pendant la mise à jour
-      maxUnavailable: 0              # jamais moins de 4 Pods prêts
+      maxUnavailable: 0              # jamais moins de 4 Pods prêts,  Kubernetes accepte d'avoir au maximum 0 Pod indisponible pendant une mise à jour RollingUpdate
   template:
     metadata:
       labels:
@@ -259,7 +259,7 @@ Publiez knote vers Windows (`kubectl port-forward --address 0.0.0.0 svc/knote 80
 
 1. Supprimez le Pod `mongo`. Vos notes ont-elles survécu ? Pourquoi ?
 2. Passez `knote` à 4 réplicas. Les notes sont-elles visibles quel que soit le Pod qui répond ?
-3. Quelle stratégie choisiriez-vous pour le Deployment `mongo`, et pourquoi ?
+
 
 ---
 
