@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: knote
+  annotations:
+    kubernetes.io/change-cause: "v2 : sonde readiness"   # E8
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: knote
+  strategy:                                     # E6
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: knote
+    spec:
+      containers:
+        - name: app
+          image: learnk8s/knote-js:1.0.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          env:
+            - name: MONGO_URL
+              value: mongodb://mongo:27017/dev
+          readinessProbe:                       # E7
+            httpGet: { path: /, port: 3000 }
+            periodSeconds: 2
