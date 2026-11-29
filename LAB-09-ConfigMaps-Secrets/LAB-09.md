@@ -68,8 +68,213 @@ kubectl create namespace lab09
 kubectl config set-context --current --namespace=lab09
 mkdir -p ~/lab09 && cd ~/lab09
 ```
+### Étape 2 --- Utiliser une ConfigMap avec des variables d'environnement
 
-### Étape 2 — Variables d'environnement depuis une ConfigMap
+### 1.1. Objectif
+
+Nous allons créer une petite application qui affiche deux messages.
+
+Les messages seront stockés dans une ConfigMap et transmis au conteneur
+sous forme de variables d'environnement.
+
+Résultat attendu :
+
+``` text
+Bonjour les étudiants !
+Bienvenue dans le cours Kubernetes.
+```
+
+## 1.2. Créer la ConfigMap
+
+Créer le fichier `message.yaml` :
+
+``` yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  MESSAGE: "Bonjour les étudiants !"
+  COURS: "Bienvenue dans le cours Kubernetes."
+```
+
+Appliquer le manifeste :
+
+``` bash
+kubectl apply -f message.yaml
+```
+
+Vérifier la création :
+
+``` bash
+kubectl get configmap
+kubectl describe configmap app-config
+```
+
+Afficher le contenu de la ConfigMap :
+
+``` bash
+kubectl get configmap app-config -o yaml
+```
+
+### Comprendre le manifeste
+
+-   `kind: ConfigMap` : crée une ressource de type ConfigMap.
+-   `metadata.name` : définit le nom de la ConfigMap.
+-   `data` : contient les paramètres sous forme de paires clé/valeur.
+-   `MESSAGE` et `COURS` : sont les noms des deux paramètres.
+
+La ConfigMap contient donc :
+
+  Clé         Valeur
+  ----------- ---------------------------------------
+  `MESSAGE`   `Bonjour les étudiants !`
+  `COURS`     `Bienvenue dans le cours Kubernetes.`
+
+## 1.3. Créer un Pod qui utilise la ConfigMap
+
+Créer le fichier `pod.yaml` :
+
+``` yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-config
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args:
+        - echo "$MESSAGE";
+          echo "$COURS";
+          sleep 3600
+      envFrom:
+        - configMapRef:
+            name: app-config
+```
+
+Appliquer le manifeste :
+
+``` bash
+kubectl apply -f pod.yaml
+```
+
+Vérifier l'état du Pod :
+
+``` bash
+kubectl get pod test-config
+```
+
+Attendre que le Pod soit à l'état `Running` :
+
+``` bash
+kubectl wait --for=condition=Ready pod/test-config --timeout=120s
+```
+
+### Comprendre le point essentiel : `envFrom`
+
+``` yaml
+envFrom:
+  - configMapRef:
+      name: app-config
+```
+
+Cette instruction demande à Kubernetes de récupérer toutes les clés de
+la ConfigMap `app-config` et de les créer comme variables
+d'environnement dans le conteneur.
+
+Le conteneur dispose donc de ces variables :
+
+``` text
+MESSAGE="Bonjour les étudiants !"
+COURS="Bienvenue dans le cours Kubernetes."
+```
+
+La commande du conteneur affiche ces deux variables, puis `sleep 3600`
+maintient le conteneur en fonctionnement afin de pouvoir l'inspecter.
+
+## 1.4. Vérifier le résultat
+
+Afficher les logs :
+
+``` bash
+kubectl logs test-config
+```
+
+Résultat attendu :
+
+``` text
+Bonjour les étudiants !
+Bienvenue dans le cours Kubernetes.
+```
+
+Afficher séparément les variables d'environnement :
+
+``` bash
+kubectl exec test-config -- printenv MESSAGE
+kubectl exec test-config -- printenv COURS
+```
+
+## 1.5. Modifier la ConfigMap
+
+Modifier le fichier `message.yaml` :
+
+``` yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  MESSAGE: "Bienvenue dans notre laboratoire !"
+  COURS: "Formation Kubernetes."
+```
+
+Appliquer la modification :
+
+``` bash
+kubectl apply -f message.yaml
+```
+
+**Attention :** les variables d'environnement d'un conteneur déjà
+démarré ne sont pas actualisées automatiquement lorsque la ConfigMap
+change.
+
+Il faut recréer le Pod pour qu'il récupère les nouvelles valeurs :
+
+``` bash
+kubectl delete pod test-config
+kubectl apply -f pod.yaml
+```
+
+Attendre le démarrage et vérifier :
+
+``` bash
+kubectl wait --for=condition=Ready pod/test-config --timeout=120s
+kubectl logs test-config
+```
+
+Résultat attendu :
+
+``` text
+Bienvenue dans notre laboratoire !
+Formation Kubernetes.
+```
+
+## 1.6. À retenir
+
+-   Une ConfigMap permet de séparer la configuration de l'image de
+    l'application.
+-   `envFrom.configMapRef` injecte les clés de la ConfigMap sous forme
+    de variables d'environnement.
+-   Une modification de la ConfigMap ne modifie pas les variables
+    d'environnement d'un conteneur déjà démarré.
+-   Il faut redémarrer ou recréer le Pod pour récupérer les nouvelles
+    variables.
+
+------------------------------------------------------------------------
+
+### Étape 2 (exemple 2) — Variables d'environnement depuis une ConfigMap
 
 $\color{#8250df}{\textsf{Fichier}}$ [`cm-app.yaml`](manifestes/cm-app.yaml)
 

@@ -77,6 +77,8 @@ kubectl run debug --image=busybox:1.36 -- sleep 7200
 Notez les trois IP : elles changeront à chaque recréation de Pod. Personne ne doit les utiliser directement.
 
 ### Étape 2 — Service ClusterIP
+Un ClusterIP est le type de Service Kubernetes qui permet d'exposer une application uniquement à l'intérieur du cluster.
+Il permet aux Pods de communiquer entre eux sans connaître directement les adresses IP des autres Pods.
 
 $\color{#8250df}{\textsf{Fichier}}$ [`svc-clusterip.yaml`](manifestes/svc-clusterip.yaml)
 
@@ -117,7 +119,17 @@ Hostname: whoami-5d8c7b9f6c-x2vbn
 Les requêtes sont **réparties** entre les trois Pods. La ClusterIP est virtuelle : aucune interface ne la porte ; `kube-proxy` programme sur chaque nœud des règles qui la traduisent vers l'IP d'un Pod.
 
 ### Étape 3 — EndpointSlices : le lien Service → Pods
+Un EndpointSlice est une ressource Kubernetes qui contient la liste des points d'accès (endpoints) associés à un Service.
+Dans notre exemple, il contient les adresses IP des Pods qui correspondent au Service whoami.
 
+On peut simplifier son rôle ainsi :
+Service whoami ---> EndpointSlice -----> [10.244.194.70, 10.244.126.44, 10.244.194.71]
+
+Autrement dit :
+- Le Service fournit un point d'accès stable.
+- L'EndpointSlice répertorie les adresses IP des Pods associés.
+- Kubernetes actualise cette liste lorsque les Pods changent.
+  
 $\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
@@ -140,6 +152,10 @@ La liste suit les Pods **en temps réel** : elle est calculée à partir du sele
 > **Attention** — Un selector qui ne correspond à aucun Pod donne un Service **sans endpoints** : il existe, a une IP, mais les connexions échouent. Premier réflexe en cas de panne : `kubectl get endpointslices -l kubernetes.io/service-name=<svc>`.
 
 ### Étape 4 — Le DNS interne
+Dans Kubernetes, CoreDNS permet aux applications de communiquer entre elles en utilisant des noms DNS plutôt que des adresses IP.
+Lorsqu'un Service est créé, Kubernetes lui associe automatiquement un nom DNS.
+Par exemple, pour un Service nommé whoami dans le namespace lab10, son nom DNS complet est :
+whoami.lab10.svc.cluster.local
 
 CoreDNS crée un nom pour chaque Service : `<service>.<namespace>.svc.cluster.local`.
 
@@ -210,6 +226,8 @@ Hostname: whoami-5d8c7b9f6c-p9m4z
 
 ### Étape 6 — Service LoadBalancer
 
+Un Service LoadBalancer est un NodePort pour lequel Kubernetes demande à l'infrastructure de créer un équilibreur de charge externe. Cet équilibreur reçoit une adresse publique (ou une IP du réseau local), affichée dans la colonne EXTERNAL-IP, et répartit le trafic vers les nœuds du cluster. C'est le contrôleur du fournisseur (cloud-controller-manager chez AWS, Azure ou GCP, ou MetalLB sur site) qui fait ce travail.
+
 $\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
@@ -224,7 +242,6 @@ NAME        TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
 whoami-lb   LoadBalancer   10.98.20.114   <pending>     80:30412/TCP   5s
 ```
 
-> **Astuce** — Avec Minikube, `minikube tunnel` (dans un second terminal, laissé ouvert) joue le rôle du fournisseur : il attribue une EXTERNAL-IP aux Services LoadBalancer, joignable depuis la VM.
 
 `<pending>` est **normal** sur notre cluster : un LoadBalancer demande à un fournisseur (AWS, Azure, GCP… ou MetalLB sur site) de créer un équilibreur externe. Sans fournisseur, il se comporte comme un NodePort (`30412` ici).
 

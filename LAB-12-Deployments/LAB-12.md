@@ -90,7 +90,7 @@ spec:
     type: RollingUpdate              # remplacement progressif (valeur par défaut)
     rollingUpdate:                   # réglages du remplacement progressif
       maxSurge: 1                    # au plus 1 Pod en plus pendant la mise à jour
-      maxUnavailable: 0              # jamais moins de 4 Pods prêts
+      maxUnavailable: 0              # jamais moins de 4 Pods prêts,  Kubernetes accepte d'avoir au maximum 0 Pod indisponible pendant une mise à jour RollingUpdate
   template:
     metadata:
       labels:
@@ -258,8 +258,17 @@ Déployez **knote**, une application de prise de notes en Node.js, avec sa base 
 Publiez knote vers Windows (`kubectl port-forward --address 0.0.0.0 svc/knote 8080:80 &`), ouvrez `http://192.168.56.10:8080`, créez une note, puis :
 
 1. Supprimez le Pod `mongo`. Vos notes ont-elles survécu ? Pourquoi ?
-2. Passez `knote` à 4 réplicas. Les notes sont-elles visibles quel que soit le Pod qui répond ?
-3. Quelle stratégie choisiriez-vous pour le Deployment `mongo`, et pourquoi ?
+
+L'équipe veut que knote ne reçoive du trafic que lorsqu'il est vraiment prêt, et qu'une mise à jour ne fasse jamais baisser le nombre de Pods disponibles.
+
+### Modifiez le Deployment knote (4 réplicas) :
+
+N°	Exigence
+E6	Stratégie RollingUpdate avec maxSurge: 1 et maxUnavailable: 0
+E7	Sonde readiness HTTP sur /, port 3000, toutes les 2 secondes
+E8	Annotation kubernetes.io/change-cause: "v2 : sonde readiness"
+
+Avant d'appliquer, ouvrez un second terminal avec kubectl get pods -l app=knote -w. Appliquez ensuite le fichier et suivez le déploiement avec kubectl rollout status deployment/knote.
 
 ---
 
