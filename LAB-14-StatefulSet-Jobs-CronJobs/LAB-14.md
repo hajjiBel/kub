@@ -23,7 +23,15 @@ L'équipe données déploie un cluster de trois nœuds de cache : chaque membre 
 
 ### 2.1 Applications avec ou sans état
 
-Un serveur Web est **sans état** : ses réplicas sont interchangeables, on peut en tuer un, le remplacer par n'importe quel autre. Une base de données ou un cluster de cache est **avec état** : chaque membre a un rôle (primaire, secondaire), une identité connue des autres et **ses propres données**. Le **StatefulSet** apporte à ces applications trois garanties qu'un Deployment ne donne pas :
+Un serveur Web est **sans état** : ses réplicas sont interchangeables, on peut en tuer un, le remplacer par n'importe quel autre. Une base de données ou un cluster de cache est **avec état** : chaque membre a un rôle (primaire, secondaire), une identité connue des autres et **ses propres données**. 
+
+Un StatefulSet est un objet Kubernetes qui permet de gérer des applications qui ont besoin d'une identité stable et/ou d'un stockage persistant.
+
+Contrairement à un Deployment, les Pods d'un StatefulSet possèdent :
+- Un nom stable et prévisible.
+- Une identité réseau stable.
+- Un volume persistant propre à chaque Pod.
+- Un ordre de création et de suppression.
 
 ![Un StatefulSet : un nom stable, un DNS par Pod, un volume par Pod](img/lab14-fig1.svg)
 
