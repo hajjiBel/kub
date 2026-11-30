@@ -212,6 +212,9 @@ Les Pods `cache-2` puis `cache-1` sont supprimés, dans cet ordre. Leurs PVC **r
 > **Attention** — Supprimer un StatefulSet ne supprime pas ses PVC, par sécurité. Pensez à les supprimer explicitement quand les données ne sont plus utiles (ou réglez `persistentVolumeClaimRetentionPolicy`).
 
 ### Étape 5 — Job : un traitement qui se termine
+Dans Kubernetes, Job et CronJob permettent d'exécuter des tâches ponctuelles ou périodiques, contrairement aux Deployments qui maintiennent des applications en fonctionnement permanent.
+
+Un Job permet d'exécuter un ou plusieurs Pods jusqu'à ce qu'une tâche soit terminée avec succès.
 
 $\color{#8250df}{\textsf{Fichier}}$ [`job.yaml`](manifestes/job.yaml)
 
