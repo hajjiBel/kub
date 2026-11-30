@@ -33,7 +33,7 @@ Contrairement à un Deployment, les Pods d'un StatefulSet possèdent :
 - Un volume persistant propre à chaque Pod.
 - Un ordre de création et de suppression.
 
-![Un StatefulSet : un nom stable, un DNS par Pod, un volume par Pod](img/lab14-fig1.svg)
+![Un StatefulSet : un nom stable, un DNS par Pod, un volume par Pod](img/lab14-fig1.png)
 
 | Garantie | Comment |
 |---|---|
