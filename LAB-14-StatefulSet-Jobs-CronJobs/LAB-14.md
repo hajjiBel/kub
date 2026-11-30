@@ -152,6 +152,7 @@ persistentvolumeclaim/data-cache-2   Bound    pvc-c09e…       100Mi      RWO
 Les Pods sont créés **dans l'ordre**, `cache-0` d'abord, chacun attendant que le précédent soit prêt.
 
 ### Étape 3 — Identité réseau et identité de stockage
+Dans Kubernetes, un StatefulSet garantit à chaque Pod deux identités importantes : une identité réseau stable et une identité de stockage stable.
 
 Chaque Pod écrit son nom dans son propre volume :
 
