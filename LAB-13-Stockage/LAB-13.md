@@ -256,10 +256,56 @@ ce qui pose problème avec plusieurs nœuds. Activez l'addon `local-path`, qui c
 $\color{#0969da}{\textsf{Commandes}}$
 
 ```bash
+# ============================================================
+# 1. Activer le provisionneur de stockage Rancher
+# ============================================================
+
+# Active l'addon Storage Provisioner Rancher dans Minikube
+# Il permet de créer automatiquement des volumes locaux
+# lorsqu'un PVC demande du stockage
+
 minikube addons enable storage-provisioner-rancher
+
+
+# ============================================================
+# 2. Vérifier le déploiement du provisionneur
+# ============================================================
+
+# Attendre que le Deployment local-path-provisioner
+# soit opérationnel dans le namespace local-path-storage
+
 kubectl -n local-path-storage rollout status deployment/local-path-provisioner
-kubectl annotate storageclass standard storageclass.kubernetes.io/is-default-class=false --overwrite
-kubectl annotate storageclass local-path storageclass.kubernetes.io/is-default-class=true --overwrite
+
+
+# ============================================================
+# 3. Désactiver la StorageClass par défaut actuelle
+# ============================================================
+
+# Retirer le statut de classe de stockage par défaut
+# à la StorageClass "standard"
+
+kubectl annotate storageclass standard \
+  storageclass.kubernetes.io/is-default-class=false --overwrite
+
+
+# ============================================================
+# 4. Définir local-path comme StorageClass par défaut
+# ============================================================
+
+# Désigner "local-path" comme classe de stockage par défaut
+# Les PVC sans storageClassName utiliseront cette classe
+
+kubectl annotate storageclass local-path \
+  storageclass.kubernetes.io/is-default-class=true --overwrite
+
+
+# ============================================================
+# 5. Vérifier les StorageClasses disponibles
+# ============================================================
+
+# Afficher les classes de stockage et identifier celle
+# qui est définie par défaut (DEFAULT)
+
 kubectl get storageclass
 ```
 
