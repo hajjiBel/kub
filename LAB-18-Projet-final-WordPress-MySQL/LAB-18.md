@@ -2,23 +2,22 @@
 
 <p align="center"><em>Pas de pas-à-pas, un besoin, un cahier des charges et une recette. Vous êtes l'équipe plateforme ; l'équipe éditoriale attend son blog.</em></p>
 
-## Objectifs
+---
+
+# Objectifs pédagogiques
 
 Mobiliser en autonomie l'ensemble de la formation : namespaces, Secrets et ConfigMaps, stockage persistant, Deployments et StatefulSets, sondes, Services, Ingress, ressources et NetworkPolicies.
 
----
-
-## 1. Mise en situation
+# 1. Mise en situation
 
 L'équipe éditoriale veut un blog **WordPress** accessible à l'adresse `blog.lab.local`. Les articles et les images doivent survivre à toute panne de Pod. La base de données ne doit être joignable que par WordPress. Vous livrez un dossier de manifestes rejouable sur n'importe quel cluster.
 
-**Travail en binôme.** Livrable : le dossier `~/mon-blog/` avec un fichier par objet ou par composant, appliqué par `kubectl apply -f ~/mon-blog/`.
+- **Organisation** : travail en binôme.
+- **Livrable** : le dossier `~/mon-blog/` avec un fichier par objet ou par composant, appliqué par `kubectl apply -f ~/mon-blog/`.
 
----
+# 2. Notions théoriques
 
-## 2. Notions théoriques
-
-### 2.1 Assembler les briques
+## 2.1 Assembler les briques
 
 Ce projet réunit les objets des trois jours. Chacun répond à une question précise ; avant d'écrire un manifeste, identifiez la question à laquelle il répond.
 
@@ -34,9 +33,7 @@ Ce projet réunit les objets des trois jours. Chacun répond à une question pr�
 | Comment joindre l'application ? | Service, Ingress | 10, 11 |
 | Comment protéger la base ? | NetworkPolicy, ressources | 15, 16 |
 
----
-
-## 3. Énoncé
+# 3. Énoncé
 
 Déployez le blog dans le namespace `blog` en respectant le cahier des charges suivant.
 
@@ -63,15 +60,13 @@ Déployez le blog dans le namespace `blog` en respectant le cahier des charges s
 
 > **Astuce** — Validez chaque fichier avant de l'appliquer : `kubectl apply -f fichier.yaml --dry-run=server`. Reprenez les manifestes des labs précédents plutôt que de partir de zéro.
 
----
+# 4. Réalisation
 
-## 4. Réalisation pas à pas
+## 4.1 Vérifier les prérequis
 
-### Étape 1 — Vérifier les prérequis
+**Objectif** — S'assurer que Traefik (LAB 11) et la StorageClass `local-path` par défaut (LAB 13) sont installés, puis préparer le dossier du livrable.
 
-Prérequis : Traefik (LAB 11) et la StorageClass `local-path` par défaut (LAB 13) sont installés.
-
-$\color{#0969da}{\textsf{Commandes}}$
+**Commandes**
 
 ```bash
 kubectl -n traefik get deploy traefik
@@ -79,9 +74,11 @@ kubectl get storageclass
 mkdir -p ~/mon-blog && cd ~/mon-blog
 ```
 
-### Étape 2 — Écrire et tester les manifestes
+**Résultat attendu** — Le Deployment `traefik` est disponible et `local-path` apparaît comme classe `(default)`.
 
-Ordre conseillé, avec un **test après chaque étape** :
+## 4.2 Écrire et tester les manifestes
+
+**Objectif** — Construire le livrable dans l'ordre conseillé, avec un **test après chaque étape**.
 
 | Étape | Fichiers | Test de validation |
 |---|---|---|
@@ -93,11 +90,17 @@ Ordre conseillé, avec un **test après chaque étape** :
 | 6 | Installation | Relais Traefik du LAB 11 actif, `blog.lab.local` ajouté au fichier `hosts` de Windows, puis navigateur : `http://blog.lab.local:8080`, création du site et d'un article |
 | 7 | `40-netpol.yaml` | Un Pod sans le label `app=wordpress` ne joint plus `mysql:3306` |
 
-Pour tester la connexion réseau à MySQL sans client : `kubectl -n blog run t --image=busybox:1.36 --rm -it --restart=Never -- nc -zv -w 2 mysql 3306`.
+**Commandes** — Tester la connexion réseau à MySQL sans client :
 
-### Étape 3 — Recette
+```bash
+kubectl -n blog run t --image=busybox:1.36 --rm -it --restart=Never -- nc -zv -w 2 mysql 3306
+```
 
-Le formateur, ou un autre binôme, déroule la recette sur **votre** cluster :
+**À retenir** — Ne passez à l'étape suivante qu'une fois le test de l'étape en cours validé.
+
+## 4.3 Recette
+
+**Objectif** — Le formateur, ou un autre binôme, déroule la recette sur **votre** cluster.
 
 | N° | Test | Résultat attendu |
 |---|---|---|
