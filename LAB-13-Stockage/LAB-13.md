@@ -80,6 +80,8 @@ Créez un PV de type `hostPath` attaché au disque de `minikube-m03` (adapté au
 $\color{#8250df}{\textsf{Fichier}}$ [`pv-statique.yaml`](manifestes/pv-statique.yaml)
 
 ```yaml
+
+# PersistentVolume
 apiVersion: v1
 kind: PersistentVolume
 
@@ -116,7 +118,11 @@ spec:
               operator: In
               values:
                 - minikube-m03
+
+
 ---
+
+# PersistentVolumeClaim
 apiVersion: v1
 kind: PersistentVolumeClaim
 
