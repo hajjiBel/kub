@@ -81,35 +81,59 @@ $\color{#8250df}{\textsf{Fichier}}$ [`pv-statique.yaml`](manifestes/pv-statique.
 
 ```yaml
 apiVersion: v1
-kind: PersistentVolume                   # stockage du cluster, préparé par l'administrateur
+kind: PersistentVolume
+
 metadata:
   name: pv-donnees
+
 spec:
-  capacity:                              # taille offerte par le PV
+  # 1. Capacité et modes d'accès
+  capacity:
     storage: 1Gi
-  accessModes: [ReadWriteOnce]           # un seul nœud à la fois en écriture
-  persistentVolumeReclaimPolicy: Retain  # le PV et ses données survivent au PVC
-  storageClassName: manuel               # classe : un PVC se lie à un PV de même classe
+
+  accessModes:
+    - ReadWriteOnce             # Montage en lecture/écriture par un seul nœud à la fois
+
+  # 2. Politique de conservation des données
+  persistentVolumeReclaimPolicy: Retain
+  # Retain : le PV et les données sont conservés après suppression du PVC
+
+  # 3. Classe de stockage
+  storageClassName: manuel
+  # Le PVC devra demander la même classe pour pouvoir se lier à ce PV
+
+  # 4. Emplacement physique du stockage
   hostPath:
     path: /srv/pv-donnees
-    type: DirectoryOrCreate              # crée le dossier sur le nœud s'il n'existe pas
-  nodeAffinity:                          # un hostPath n'existe que sur un nœud
-    required:                            # contrainte obligatoire
-      nodeSelectorTerms:                 # conditions sur les nœuds
-        - matchExpressions:              # sélection par expression (plus riche que matchLabels)
+    type: DirectoryOrCreate    # Crée le répertoire s'il n'existe pas
+
+  # 5. Localisation du volume sur un nœud précis
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
             - key: kubernetes.io/hostname
-              operator: In               # la valeur doit figurer dans values
-              values: [minikube-m03]     # valeurs acceptées
+              operator: In
+              values:
+                - minikube-m03
 ---
 apiVersion: v1
-kind: PersistentVolumeClaim              # demande de stockage faite par l'utilisateur
+kind: PersistentVolumeClaim
+
 metadata:
   name: donnees
+
 spec:
+  # 1. Classe de stockage recherchée
   storageClassName: manuel
-  accessModes: [ReadWriteOnce]
-  resources:                             # ressources demandées
-    requests:                            # minimum exigé : le PV choisi doit offrir au moins cela
+
+  # 2. Mode d'accès demandé
+  accessModes:
+    - ReadWriteOnce
+
+  # 3. Capacité minimale souhaitée
+  resources:
+    requests:
       storage: 500Mi
 ```
 
