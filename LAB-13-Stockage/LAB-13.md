@@ -201,8 +201,27 @@ Avec `Retain`, le PV passe `Released` : les données restent sur le disque, mais
 | ReadWriteMany | RWX | Lecture-écriture par plusieurs nœuds (NFS, CephFS…) |
 
 ### Étape 4 — Provisionnement dynamique
+Tu souhaites créer un Pod qui utilise un volume persistant pour stocker les données d'une application.
+Par exemple, une base de données MySQL.
+Le Pod est placé sur k8s-worker1.
 
-Minikube fournit une classe `standard`, mais son provisionneur crée les volumes sans tenir compte du nœud du Pod, ce qui pose problème avec plusieurs nœuds. Activez l'addon `local-path`, qui crée chaque volume **sur le nœud du Pod**, et faites-en la classe par défaut :
+La question : où Kubernetes doit-il créer le volume physique ?
+
+Il doit être créé sur le nœud qui héberge le Pod, donc k8s-worker1, si on utilise un stockage local propre à chaque nœud.
+####  Comprendre le problème avec la classe standard
+Minikube fournit une StorageClass appelée standard.
+
+Une StorageClass indique à Kubernetes comment créer automatiquement des volumes persistants.
+
+Créer le volume dès la création du PVC, sans attendre de connaître le nœud sur lequel le Pod sera planifié.
+
+Prenons cet exemple :
+1. Tu crées un PVC (demande de stockage).
+2. Kubernetes crée immédiatement un PV.
+3. Le volume est créé sur un nœud.
+4. Ensuite, Kubernetes place le Pod sur un autre nœud.
+   
+ce qui pose problème avec plusieurs nœuds. Activez l'addon `local-path`, qui crée chaque volume **sur le nœud du Pod**, et faites-en la classe par défaut :
 
 $\color{#0969da}{\textsf{Commandes}}$
 
@@ -358,7 +377,7 @@ inventaire
 
 1. Passez `mysql` à 2 réplicas. Que se passe-t-il ? Pourquoi ce n'est pas la bonne façon de répliquer une base ?
 2. Supprimez le PVC `mysql-data` alors que MySQL tourne. Que constatez-vous (`kubectl get pvc`) ? Quel mécanisme protège le volume ?
-3. Rendez persistantes les notes de knote (LAB 12) : quel champ ajouter au Deployment `mongo` ?
+
 
 ---
 

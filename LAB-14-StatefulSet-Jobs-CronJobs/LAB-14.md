@@ -105,7 +105,17 @@ cd ~/lab14
 | Ordre de création/suppression | Pas de garantie d'ordre | Ordre contrôlé par défaut |
 | Cas d'utilisation courant | API, serveurs Web stateless | Bases de données et systèmes distribués |
 
-![Un StatefulSet : un nom stable, un DNS par Pod, un volume par Pod](img/lab14-fig1.svg)
+
+
+Un StatefulSet est un objet Kubernetes qui permet de gérer des applications qui ont besoin d'une identité stable et/ou d'un stockage persistant.
+
+Contrairement à un Deployment, les Pods d'un StatefulSet possèdent :
+- Un nom stable et prévisible.
+- Une identité réseau stable.
+- Un volume persistant propre à chaque Pod.
+- Un ordre de création et de suppression.
+
+![Un StatefulSet : un nom stable, un DNS par Pod, un volume par Pod](img/lab14-fig1.png)
 
 > Le StatefulSet fournit l'identité, l'ordre et le stockage. La réplication des données, l'élection d'un primaire et la cohérence restent gérées par l'application ou par un opérateur spécialisé.
 
@@ -241,7 +251,12 @@ data-cache-2     Bound    pvc-...      100Mi      RWO
 
 **À retenir** — `Bound` : le PVC est associé à un PV. Un PVC resté `Pending` s'examine avec `kubectl describe pvc data-cache-0`.
 
+<<<<<<< HEAD
 ## 3.5 Vérifier l'identité réseau
+=======
+### Étape 3 — Identité réseau et identité de stockage
+Dans Kubernetes, un StatefulSet garantit à chaque Pod deux identités importantes : une identité réseau stable et une identité de stockage stable.
+>>>>>>> 6ac40d7f0390104f616116edb62205e730b0fb5f
 
 **Objectif** — Résoudre le nom DNS individuel de chaque Pod depuis un Pod client.
 
@@ -367,7 +382,14 @@ kubectl exec cache-1 -- cat /usr/share/nginx/html/index.html
 - `data-cache-1` et `data-cache-2` restent présents et sont réutilisés à la remontée.
 - `cache-1` affiche toujours `Je suis cache-1`.
 
+<<<<<<< HEAD
 **À retenir** — Réduire les réplicas ne supprime pas les PVC : les données sont protégées contre une simple réduction de capacité.
+=======
+### Étape 5 — Job : un traitement qui se termine
+Dans Kubernetes, Job et CronJob permettent d'exécuter des tâches ponctuelles ou périodiques, contrairement aux Deployments qui maintiennent des applications en fonctionnement permanent.
+
+Un Job permet d'exécuter un ou plusieurs Pods jusqu'à ce qu'une tâche soit terminée avec succès.
+>>>>>>> 6ac40d7f0390104f616116edb62205e730b0fb5f
 
 > Supprimer un StatefulSet ne supprime pas ses PVC par défaut. Supprimer un namespace supprime les objets qu'il contient, dont les PVC. Le devenir des PV et des données dépend de la politique de récupération (`reclaimPolicy`) du stockage.
 
